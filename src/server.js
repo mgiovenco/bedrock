@@ -11,13 +11,14 @@ const cfg = config()
 const db = openStore(cfg.data)
 
 // SELECT 1 checks for any admin row. If get() finds none, show setup instructions.
-if (!db.prepare("SELECT 1 FROM users WHERE role='admin'").get())
+if (!db.prepare("SELECT 1 FROM users WHERE role='admin'").get()) {
   // Print the following message in the terminal running Node.
   console.log(
     // The command in this string is an example for you to run in a second terminal.
     'First run: create an administrator in a separate terminal with npm run admin -- you@example.com',
-  // Finish the log call. The unbraced if controls just this one call.
+  // Finish the log call inside the first-run check.
   )
+}
 
 // Hand the database and settings to the request handler before accepting connections.
 const server = app(db, cfg)

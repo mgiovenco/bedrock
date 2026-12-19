@@ -73,7 +73,9 @@ async function setup(t) {
       // Inspect the first cookie issued by the server.
       const fresh = r.headers.getSetCookie()[0]
       // Remember only its name and value for the next request.
-      if (fresh) cookie = fresh.split(';')[0]
+      if (fresh) {
+        cookie = fresh.split(';')[0]
+      }
       // Extract the next form token when the page contains one.
       csrf = html.match(/name="csrf" value="(\w+)"/)?.[1] ?? csrf
       // Return everything needed for assertions.

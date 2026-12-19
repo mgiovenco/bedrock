@@ -323,7 +323,9 @@ export function workspace(db, user, csrf, path, error) {
   // Start with links every signed-in user can see.
   const links = { '/dashboard': 'Accounts', '/settings': 'Settings' }
   // Show the admin link only for admins. The router enforces permission separately.
-  if (user.role === 'admin') links['/admin'] = 'Admin'
+  if (user.role === 'admin') {
+    links['/admin'] = 'Admin'
+  }
   // Choose which page fragment to put under the shared navigation.
   const content =
     // Check the admin route first.

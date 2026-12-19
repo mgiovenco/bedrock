@@ -96,7 +96,9 @@ export function app(db, cfg) {
   // Resolve a browser token to the account it represents.
   function session(raw) {
     // Avoid a database query when there is no cookie.
-    if (!raw) return
+    if (!raw) {
+      return
+    }
     // Take one timestamp for both expiry checks.
     const now = Date.now()
     // Return the result of the following query.
@@ -116,21 +118,29 @@ export function app(db, cfg) {
     // Set headers even for an error response.
     headers(res)
     // Require the expected local hostname and port.
-    if (req.headers.host !== new URL(cfg.origin).host) throw new Failure(400)
+    if (req.headers.host !== new URL(cfg.origin).host) {
+      throw new Failure(400)
+    }
     // Use the network peer reported by Node.
     const ip = req.socket.remoteAddress
     // Reject a missing or invalid address.
-    if (!isIP(ip)) throw new Failure(400)
+    if (!isIP(ip)) {
+      throw new Failure(400)
+    }
     // Allow 240 requests per address in a one-minute window.
     limit('ip:' + ip, 240, 60000)
     // Require a local path beginning with a single slash.
-    if (!req.url.startsWith('/') || req.url.startsWith('//')) throw new Failure(400)
+    if (!req.url.startsWith('/') || req.url.startsWith('//')) {
+      throw new Failure(400)
+    }
     // Ignore the query string when matching a route.
     const path = req.url.split('?')[0]
     // Remember whether a form was submitted.
     const post = req.method === 'POST'
     // Reject methods other than GET and POST.
-    if (!post && req.method !== 'GET') throw new Failure(405)
+    if (!post && req.method !== 'GET') {
+      throw new Failure(405)
+    }
     // Handle the two public files before the page routes.
     if (!post && assets.has(path)) {
       // Look up cached bytes and media type.
@@ -143,9 +153,10 @@ export function app(db, cfg) {
     // Registration is public only when the local setting enables it.
     const publicForm = path === '/login' || (cfg.register && path === '/register')
     // Check the route list for this particular method.
-    if (!publicForm && !(post ? writes.includes(path) : [...pages, '/'].includes(path)))
+    if (!publicForm && !(post ? writes.includes(path) : [...pages, '/'].includes(path))) {
       // Report an unknown route without reading a file from disk.
       throw new Failure(404)
+    }
     // Use the server clock for session cleanup.
     const now = Date.now()
     // Sweep at most once per minute.
@@ -162,13 +173,17 @@ export function app(db, cfg) {
     // Check the session after waiting for the request body.
     const user = session(raw)
     // Choose the home page based on the current session.
-    if (path === '/') return redirect(res, user ? '/dashboard' : '/login')
+    if (path === '/') {
+      return redirect(res, user ? '/dashboard' : '/login')
+    }
 
     // Login and registration use a temporary guest cookie.
     // Handle login and sign-up separately from private routes.
     if (publicForm) {
       // An existing user can go directly to their accounts.
-      if (user) return redirect(res, '/dashboard')
+      if (user) {
+        return redirect(res, '/dashboard')
+      }
       // Choose which of the two forms to display or process.
       const reg = path === '/register'
       // Reuse a guest token across tabs or generate one on first visit.
@@ -181,7 +196,9 @@ export function app(db, cfg) {
         return send(res, 200, login(nonce, reg, cfg.register), 'text/html')
       }
       // Reject a submission whose hidden token differs from the guest cookie.
-      if (form.csrf !== nonce) throw new Failure(403)
+      if (form.csrf !== nonce) {
+        throw new Failure(403)
+      }
       // Limit login and registration attempts per address.
       limit('auth:' + ip, 12, 60000)
       // Normalize the email just as the admin command does.
@@ -189,7 +206,9 @@ export function app(db, cfg) {
         // Preserve password whitespace exactly.
         pass = form.password || ''
       // Reject malformed credentials before expensive password work.
-      if (!validEmail(email) || !validPassword(pass)) throw new Failure(400)
+      if (!validEmail(email) || !validPassword(pass)) {
+        throw new Failure(400)
+      }
       // Count attempts for the same address across clients using a digest of the email.
       limit('account:' + digest(email), 8, 300000)
       // Handle new accounts first.
@@ -222,9 +241,10 @@ export function app(db, cfg) {
       if (
         // Require the same user ID and password record that were just checked.
         !db.prepare('SELECT 1 FROM users WHERE id=? AND password=?').get(row.id, row.password)
-      )
+      ) {
         // Stop if either changed.
         throw new Failure(401)
+      }
       // Generate a fresh token instead of reusing the guest cookie.
       const fresh = token(),
         // Use one time for the start and first activity.
@@ -257,22 +277,30 @@ export function app(db, cfg) {
     // Handle a missing or expired session.
     if (!user) {
       // Reject a write that no longer has an authenticated owner.
-      if (post) throw new Failure(401)
+      if (post) {
+        throw new Failure(401)
+      }
       // Send a visitor requesting a page to sign in.
       return redirect(res, '/login')
     }
     // Limit authenticated requests per account.
     limit('user:' + user.id, 180, 60000)
     // Only administrators can view the audit page.
-    if (path === '/admin' && user.role !== 'admin') throw new Failure(403)
+    if (path === '/admin' && user.role !== 'admin') {
+      throw new Failure(403)
+    }
     // Derive a form token tied to this session.
     const csrf = digest('csrf:' + raw)
     // Require a matching token before processing any change.
-    if (post && form.csrf !== csrf) throw new Failure(403)
+    if (post && form.csrf !== csrf) {
+      throw new Failure(403)
+    }
     // Refresh the idle timer while preserving the original login time.
     db.prepare('UPDATE sessions SET seen=? WHERE digest=?').run(Date.now(), digest(raw))
     // A GET can now return the authorized page.
-    if (!post) return send(res, 200, workspace(db, user, csrf, path), 'text/html')
+    if (!post) {
+      return send(res, 200, workspace(db, user, csrf, path), 'text/html')
+    }
 
     // Only authenticated form submissions reach this point.
     // Handle the money movement form.
@@ -280,9 +308,10 @@ export function app(db, cfg) {
       // Take the owner from the verified session, never from a hidden input.
       const error = transfer(db, user.id, form)
       // A validation message means no money moved.
-      if (error)
+      if (error) {
         // Show that message on the accounts page with a fresh form.
         return send(res, 400, workspace(db, user, csrf, '/dashboard', error), 'text/html')
+      }
       // Reload balances after a successful or repeated transfer.
       return redirect(res, '/dashboard')
     }
@@ -290,14 +319,18 @@ export function app(db, cfg) {
     // Handle the color preference form.
     if (path === '/theme') {
       // Accept only themes supported by the stylesheet.
-      if (!['dark', 'light'].includes(form.theme)) throw new Failure(400)
+      if (!['dark', 'light'].includes(form.theme)) {
+        throw new Failure(400)
+      }
       // Save the preference for the current user.
       db.prepare('UPDATE users SET theme=? WHERE id=?').run(form.theme, user.id)
       // Render the settings page with the chosen colors.
       return redirect(res, '/settings')
     }
     // Only these actions should reach the session cleanup code.
-    if (!['/password', '/logout', '/revoke'].includes(path)) throw new Failure(404)
+    if (!['/password', '/logout', '/revoke'].includes(path)) {
+      throw new Failure(404)
+    }
     // Hold a replacement password hash only if the password changes.
     let next
 
@@ -313,26 +346,36 @@ export function app(db, cfg) {
         !form.current ||
         // The proposed password is identical.
         form.password === form.current
-      )
+      ) {
         // Ask the user to correct the form.
         throw new Failure(400)
+      }
       // Look up the current credential by session owner.
       const row = db.prepare('SELECT password FROM users WHERE id=?').get(user.id)
       // Require proof of the old password.
-      if (!(await verify(form.current, row.password))) throw new Failure(403)
+      if (!(await verify(form.current, row.password))) {
+        throw new Failure(403)
+      }
       // Derive the replacement record before opening a write transaction.
       next = await hashPassword(form.password)
       // Recheck the session after the asynchronous password work.
-      if (!session(raw)) throw new Failure(401)
+      if (!session(raw)) {
+        throw new Failure(401)
+      }
     }
     // Apply credential changes, session removal and the audit event together.
     transaction(db, () => {
       // Update the stored credential only for a password change.
-      if (next) db.prepare('UPDATE users SET password=? WHERE id=?').run(next, user.id)
+      if (next) {
+        db.prepare('UPDATE users SET password=? WHERE id=?').run(next, user.id)
+      }
       // Ordinary logout removes only the current browser's session.
-      if (path === '/logout') db.prepare('DELETE FROM sessions WHERE digest=?').run(digest(raw))
-      // A password change or global sign-out removes every session for this account.
-      else db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id)
+      if (path === '/logout') {
+        db.prepare('DELETE FROM sessions WHERE digest=?').run(digest(raw))
+      } else {
+        // A password change or global sign-out removes every session for this account.
+        db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id)
+      }
       // Record the action that ended the session.
       audit(
         // Use the same database transaction.
@@ -359,9 +402,11 @@ export function app(db, cfg) {
         // Keep expected status codes and treat unexpected errors as internal failures.
         const status = err instanceof Failure ? err.status : 500
         // Log a short diagnostic without printing the submitted form.
-        if (status === 500) console.error('Request failed', err.code || err.name)
+        if (status === 500) {
+          console.error('Request failed', err.code || err.name)
+        }
         // Only start an error response if no headers have gone out.
-        if (!res.headersSent)
+        if (!res.headersSent) {
           // Send a plain-text error with a safe message.
           send(
             // Use the current response.
@@ -391,8 +436,10 @@ export function app(db, cfg) {
             // Fall back to a generic message without exposing internal errors.
             }[status] || 'Internal error.',
           )
-        // Close an incomplete response if its headers are already on the wire.
-        else res.destroy()
+        } else {
+          // Close an incomplete response if its headers are already on the wire.
+          res.destroy()
+        }
       })
     },
   )

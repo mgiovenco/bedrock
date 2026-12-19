@@ -59,7 +59,9 @@ export function createUser(db, email, password, role = 'user') {
       // Supply the three values separately from the SQL text.
       .run(email, password, role)
     // Record the new row ID only when an account was actually inserted.
-    if (result.changes) audit(db, result.lastInsertRowid, 'account.created')
+    if (result.changes) {
+      audit(db, result.lastInsertRowid, 'account.created')
+    }
     // The admin command uses this count to detect duplicate accounts.
     return result.changes
   })

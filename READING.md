@@ -227,32 +227,32 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [322](src/views.js#L322) | Assemble a private page using the authenticated user and selected route. |
 | [324](src/views.js#L324) | Start with links every signed-in user can see. |
 | [326](src/views.js#L326) | Show the admin link only for admins. The router enforces permission separately. |
-| [328](src/views.js#L328) | Choose which page fragment to put under the shared navigation. |
-| [330](src/views.js#L330) | Check the admin route first. |
-| [332](src/views.js#L332) | Render account activity. |
-| [334](src/views.js#L334) | Otherwise check the preferences route. |
-| [336](src/views.js#L336) | Render the settings forms. |
-| [338](src/views.js#L338) | Fall back to the accounts view, including any transfer error. |
-| [340](src/views.js#L340) | Wrap the selected fragment in the standard document. |
-| [342](src/views.js#L342) | Use the current navigation label for the title. |
-| [344](src/views.js#L344) | Render the shared header, sign-out form and selected content. |
-| [345](src/views.js#L345) | Begin the shared signed-in header. |
-| [346](src/views.js#L346) | Reuse the mountain mark. |
-| [347](src/views.js#L347) | Group the page links. |
-| [348](src/views.js#L348) | Read route and label pairs. |
-| [349](src/views.js#L349) | Turn each pair into a link. |
-| [350](src/views.js#L350) | Unpack the URL and its display name. |
-| [351](src/views.js#L351) | Identify the current page for styling and assistive technology. |
-| [354](src/views.js#L354) | Combine links into one navigation fragment. |
-| [356](src/views.js#L356) | Submit logout through POST. |
-| [357](src/views.js#L357) | Bind the sign-out request to this session. |
-| [358](src/views.js#L358) | End this browser's session. |
-| [361](src/views.js#L361) | Begin the selected private page. |
-| [362](src/views.js#L362) | Remind users that balances are simulated. |
-| [363](src/views.js#L363) | Use the current route's label as the page heading. |
-| [364](src/views.js#L364) | Insert the selected page fragment. |
-| [365](src/views.js#L365) | Keep the demo disclaimer visible. |
-| [369](src/views.js#L369) | Apply this user's stored theme to the document. |
+| [330](src/views.js#L330) | Choose which page fragment to put under the shared navigation. |
+| [332](src/views.js#L332) | Check the admin route first. |
+| [334](src/views.js#L334) | Render account activity. |
+| [336](src/views.js#L336) | Otherwise check the preferences route. |
+| [338](src/views.js#L338) | Render the settings forms. |
+| [340](src/views.js#L340) | Fall back to the accounts view, including any transfer error. |
+| [342](src/views.js#L342) | Wrap the selected fragment in the standard document. |
+| [344](src/views.js#L344) | Use the current navigation label for the title. |
+| [346](src/views.js#L346) | Render the shared header, sign-out form and selected content. |
+| [347](src/views.js#L347) | Begin the shared signed-in header. |
+| [348](src/views.js#L348) | Reuse the mountain mark. |
+| [349](src/views.js#L349) | Group the page links. |
+| [350](src/views.js#L350) | Read route and label pairs. |
+| [351](src/views.js#L351) | Turn each pair into a link. |
+| [352](src/views.js#L352) | Unpack the URL and its display name. |
+| [353](src/views.js#L353) | Identify the current page for styling and assistive technology. |
+| [356](src/views.js#L356) | Combine links into one navigation fragment. |
+| [358](src/views.js#L358) | Submit logout through POST. |
+| [359](src/views.js#L359) | Bind the sign-out request to this session. |
+| [360](src/views.js#L360) | End this browser's session. |
+| [363](src/views.js#L363) | Begin the selected private page. |
+| [364](src/views.js#L364) | Remind users that balances are simulated. |
+| [365](src/views.js#L365) | Use the current route's label as the page heading. |
+| [366](src/views.js#L366) | Insert the selected page fragment. |
+| [367](src/views.js#L367) | Keep the demo disclaimer visible. |
+| [371](src/views.js#L371) | Apply this user's stored theme to the document. |
 
 ## README.md
 

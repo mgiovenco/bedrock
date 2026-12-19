@@ -15,7 +15,9 @@ function required(env, name) {
 // Both startup commands validate settings before opening the database.
 export function config(env = process.env) {
   // Refuse production mode even if all the local settings are valid.
-  if (env.NODE_ENV === 'production') throw Error('Bedrock is a local learning app')
+  if (env.NODE_ENV === 'production') {
+    throw Error('Bedrock is a local learning app')
+  }
 
   // Check the text before conversion so inputs like 3e3 cannot silently become 3000.
   const portText = required(env, 'PORT')

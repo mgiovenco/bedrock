@@ -33,7 +33,9 @@ let active = 0
 // Derive bytes from a password and a per-account salt.
 async function kdf(pass, salt) {
   // Ask the caller to retry if two jobs are already running.
-  if (active >= 2) throw new Failure(503)
+  if (active >= 2) {
+    throw new Failure(503)
+  }
   // Reserve one slot before starting asynchronous work.
   active++
   // Ensure the slot is eventually released.
@@ -130,11 +132,14 @@ export function setCookie(res, name, value, age) {
 // Read a form from the incoming request stream.
 export async function readForm(req, origin) {
   // Reject forms from a different origin.
-  if (req.headers.origin !== origin) throw new Failure(403)
+  if (req.headers.origin !== origin) {
+    throw new Failure(403)
+  }
   // Check the media type before any optional parameters.
-  if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded')
+  if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     // Reject unsupported encodings before reading the body.
     throw new Failure(415)
+  }
   // Collect small buffers until the form is complete.
   const chunks = []
   // Track total bytes across all buffers.
@@ -144,14 +149,18 @@ export async function readForm(req, origin) {
     // Count its bytes before retaining it.
     size += part.length
     // Stop once the body exceeds 8 KiB.
-    if (size > 8192) throw new Failure(413)
+    if (size > 8192) {
+      throw new Failure(413)
+    }
     // Save this piece for decoding.
     chunks.push(part)
   }
   // Join bytes before decoding so a character split across chunks stays intact.
   const params = new URLSearchParams(Buffer.concat(chunks).toString())
   // Reject duplicate names so each field has one unambiguous value.
-  if (new Set(params.keys()).size !== params.size) throw new Failure(400)
+  if (new Set(params.keys()).size !== params.size) {
+    throw new Failure(400)
+  }
   // Return a plain object such as form.amount.
   return Object.fromEntries(params)
 }
@@ -171,9 +180,13 @@ export function limiter() {
       // Avoid an unbounded number of distinct keys.
       if (buckets.size >= 10000) {
         // Free expired entries when the map fills.
-        for (const [k, v] of buckets) if (v.until <= now) buckets.delete(k)
+        for (const [k, v] of buckets) if (v.until <= now) {
+          buckets.delete(k)
+        }
         // Reject further allocations if no space was freed.
-        if (buckets.size >= 10000) throw new Failure(429)
+        if (buckets.size >= 10000) {
+          throw new Failure(429)
+        }
       }
       // Start counting at zero and fix the end time.
       b = { count: 0, until: now + ms }
@@ -181,6 +194,8 @@ export function limiter() {
       buckets.set(key, b)
     }
     // Count this request first and reject it if it exceeds the allowance.
-    if (++b.count > max) throw new Failure(429)
+    if (++b.count > max) {
+      throw new Failure(429)
+    }
   }
 }
