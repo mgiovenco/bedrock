@@ -27,3 +27,11 @@ In [app.js](src/app.js), `showAccounts` formats the amount. The
 | `{{>header}}` | Include a shared HTML fragment |
 | `{{#notice}}…{{/notice}}` | Show a message when present |
 | `{{#rows}}…{{/rows}}` | Repeat markup for each record |
+
+## Follow a Node fetch request
+
+In [app.js](src/app.js), `showAccounts` waits for `readRate()`.
+In [banking.js](src/banking.js), Node's built-in `fetch` requests the latest
+effective federal funds rate from the New York Fed. No API key is needed.
+`response.json()` reads the data and `{{fedRate}}` displays the result in the dashboard.
+The server reuses the quote for an hour. This overnight market rate has no effect on account balances.

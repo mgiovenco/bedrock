@@ -18,7 +18,7 @@ import { app } from '../src/app.js'
 export const password = randomUUID()
 
 // Build a temporary application for one test.
-export async function setup(t) {
+export async function setup(t, fetchRateData = async () => Response.error()) {
   // Give this test a unique folder so it cannot modify the learner's data.
   const dir = mkdtempSync(join(tmpdir(), 'bedrock-'))
   // Create its tables from the real schema.
@@ -26,7 +26,7 @@ export async function setup(t) {
   // Allow registration unless a test disables it.
   const cfg = { register: true }
   // Connect the handler to this temporary database.
-  const server = app(db, cfg)
+  const server = app(db, cfg, fetchRateData)
   // Let the operating system choose a free local port.
   server.listen(0, '127.0.0.1')
   // Wait until the server is ready before making requests.

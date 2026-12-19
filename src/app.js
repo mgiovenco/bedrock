@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { isIP } from 'node:net'
 import { randomBytes } from 'node:crypto'
 import { render } from './templates.js'
-import { balances, recentTransfers, transfer } from './banking.js'
+import { createRateReader, balances, recentTransfers, transfer } from './banking.js'
 import {
   createUser, startSession, endSession, preferences, setTheme,
   changePassword, endAll, activityHistory,
@@ -61,7 +61,8 @@ function authorize(context, access) {
 }
 
 // Each running server keeps its own rate counters and session cleanup clock.
-export function app(db, cfg) {
+export function app(db, cfg, fetchRateData = globalThis.fetch) {
+  const readRate = createRateReader(fetchRateData)
   const limit = limiter()
   let lastSweep = 0
 
@@ -115,7 +116,7 @@ export function app(db, cfg) {
     const raw = cookie(req, sid)
     const form = post ? await readForm(req, cfg.origin) : null
     const user = currentUser(db, raw)
-    const context = { req, res, db, cfg, path, ip, limit, raw, form, user }
+    const context = { readRate, req, res, db, cfg, path, ip, limit, raw, form, user }
 
     // Guest form checks live with login and registration in credentials().
     if (route.access !== 'public' && route.access !== 'registration') {
@@ -294,7 +295,8 @@ function moveMoney(context) {
 }
 
 // Both paths use the same HTML, including rejected transfers.
-function showAccounts(context, { error, search }) {
+async function showAccounts(context, { error, search }) {
+  const fedRate = await context.readRate()
   const { db, user } = context
   // Compute balances from the whole ledger before limiting the displayed rows.
   const { checking, savings } = balances(db, user.id)
@@ -317,6 +319,7 @@ function showAccounts(context, { error, search }) {
   }
 
   return showPage(context, 'dashboard', {
+    fedRate,
     checkingBalance: money(checking),
     savingsBalance: money(savings),
     totalBalance: money(checking + savings),

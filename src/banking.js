@@ -61,3 +61,42 @@ export function recentTransfers(db, id) {
     .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
     .all(id)
 }
+
+// Share one public rate across dashboards. Tests can supply an offline version of fetch.
+export function createRateReader(fetch) {
+  const url = 'https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json'
+  let refreshAt = 0
+  let rate
+
+  return async function readRate() {
+    if (Date.now() < refreshAt) {
+      return rate
+    }
+
+    try {
+      // Node sends only a public URL. No banking details leave the server.
+      const response = await fetch(url, { signal: AbortSignal.timeout(3000) })
+      // HTTP errors still return a response, so check its status before reading JSON.
+      if (!response.ok) {
+        throw Error('Rate request failed')
+      }
+
+      // The Fed returns an array even when we ask for just one day.
+      const data = await response.json()
+      const latest = data.refRates?.[0]
+      if (latest?.type !== 'EFFR' || !Number.isFinite(latest.percentRate) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(latest.effectiveDate)) {
+        throw Error('Unexpected rate data')
+      }
+
+      // The value is already a percentage. Reuse it for an hour.
+      rate = latest.percentRate.toFixed(2) + '% as of ' + latest.effectiveDate
+      refreshAt = Date.now() + 60 * 60 * 1000
+    } catch {
+      // Keep banking available and allow a retry after one minute.
+      rate = 'Temporarily unavailable'
+      refreshAt = Date.now() + 60 * 1000
+    }
+    return rate
+  }
+}

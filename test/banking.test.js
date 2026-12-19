@@ -50,6 +50,8 @@ test('dashboard search filters recent transfers on the server without changing b
   // Match table cells so that option labels cannot give a false positive.
   const filtered = await browser.request('/dashboard?search=%20ChEcKiNg%20')
   assert.equal(filtered.status, 200)
+  // The default test server simulates an unavailable Fed API.
+  assert.match(filtered.html, /Temporarily unavailable/)
   assert.doesNotMatch(filtered.html, /<script|\$45\.67|\$87\.65|\$3\.21/i)
   assert.equal(filtered.html.split('<td>Checking → Savings</td>').length - 1, 19)
   assert.ok(filtered.html.includes('$2,438.54'))
@@ -64,4 +66,20 @@ test('dashboard search filters recent transfers on the server without changing b
   assert.match(empty.html, /No matching transfers/)
   assert.ok(empty.html.includes('&quot;&lt;tag&gt;'))
   assert.equal((await browser.request('/dashboard?search=' + 'a'.repeat(65))).status, 400)
+})
+
+test('the dashboard shows the dated Fed rate and reuses it on refresh', async (t) => {
+  const fetchRateData = t.mock.fn(async () => Response.json({
+    refRates: [{ type: 'EFFR', percentRate: 3.5, effectiveDate: '2026-01-05' }],
+  }))
+  const { db, client } = await setup(t, fetchRateData)
+  const email = 'rate@example.com'
+  createUser(db, email, await hashPassword(password))
+  const browser = client()
+  await browser.login(email)
+  for (let i = 0; i < 2; i++) {
+    const page = await browser.request('/dashboard')
+    assert.ok(page.html.includes('3.50% as of 2026-01-05'))
+  }
+  assert.equal(fetchRateData.mock.callCount(), 1)
 })
