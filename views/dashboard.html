@@ -1,0 +1,80 @@
+<section class="cards">
+  <article>
+    <small>Checking</small>
+    <h3>{{checkingBalance}}</h3>
+  </article>
+  <article>
+    <small>Savings</small>
+    <h3>{{savingsBalance}}</h3>
+  </article>
+  <article class="total">
+    <small>Total balance</small>
+    <h3>{{totalBalance}}</h3>
+  </article>
+</section>
+
+<article class="move">
+  <h3>Move money</h3>
+  {{#error}}
+    <p role="alert">{{error}}</p>
+  {{/error}}
+  <form method="post" action="/transfer">
+    {{>csrf}}
+    <input type="hidden" name="request" value="{{request}}" />
+    <label>
+      Transfer direction
+      <select name="from">
+        <option value="checking">Checking → Savings</option>
+        <option value="savings">Savings → Checking</option>
+      </select>
+    </label>
+    <label>
+      Amount (USD)
+      <input name="amount" inputmode="decimal" placeholder="0.00" required maxlength="7" />
+    </label>
+    <button>Transfer</button>
+  </form>
+</article>
+
+<article class="list">
+  <div class="toolbar">
+    <h3>Recent transfers</h3>
+    <form method="get" action="/dashboard" role="search">
+      <input
+        aria-label="Filter by source account"
+        name="search"
+        type="search"
+        placeholder="Checking or savings"
+        maxlength="64"
+        value="{{search}}"
+      />
+      <button>Search</button>
+      <a href="/dashboard">Clear</a>
+    </form>
+  </div>
+  {{#hasRows}}
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>Date (UTC)</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#rows}}
+            <tr>
+              <td>{{direction}}</td>
+              <td>{{date}}</td>
+              <td>{{amount}}</td>
+            </tr>
+          {{/rows}}
+        </tbody>
+      </table>
+    </div>
+  {{/hasRows}}
+  {{#emptyMessage}}
+    <p>{{emptyMessage}}</p>
+  {{/emptyMessage}}
+</article>

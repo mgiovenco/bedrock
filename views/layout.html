@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="{{theme}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{title}} · Bedrock</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    {{#signedIn}}
+      {{>header}}
+      <main class="workspace">
+        <small>DEMO BANKING &nbsp; / &nbsp; SIMULATED FUNDS</small>
+        <h2>{{title}}</h2>
+        {{>content}}
+        {{>footer}}
+      </main>
+    {{/signedIn}}
+    {{#guest}}
+      {{>login}}
+    {{/guest}}
+  </body>
+</html>

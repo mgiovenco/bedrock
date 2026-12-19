@@ -1,0 +1,23 @@
+<article class="list">
+  <h3>Recent activity</h3>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Time (UTC)</th>
+          <th>Account</th>
+          <th>Event</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#events}}
+          <tr>
+            <td>{{date}}</td>
+            <td>{{email}}</td>
+            <td>{{event}}</td>
+          </tr>
+        {{/events}}
+      </tbody>
+    </table>
+  </div>
+</article>

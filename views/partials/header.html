@@ -1,0 +1,12 @@
+<header>
+  {{>brand}}
+  <nav>
+    {{#links}}
+      <a href="{{url}}" aria-current="{{current}}">{{name}}</a>
+    {{/links}}
+  </nav>
+  <form action="/logout" method="post">
+    {{>csrf}}
+    <button class="quiet">Sign out</button>
+  </form>
+</header>

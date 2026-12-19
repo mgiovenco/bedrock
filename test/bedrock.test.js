@@ -1,3 +1,5 @@
+// Test placeholder errors directly as well as through the HTTP routes.
+import { render } from '../src/templates.js'
 // Use the built-in test runner.
 import test from 'node:test'
 // Compare actual and expected results with strict assertions.
@@ -390,4 +392,44 @@ test('dashboard search filters recent transfers on the server without changing b
   assert.match(empty.html, /No matching transfers/)
   assert.ok(empty.html.includes('&quot;&lt;tag&gt;'))
   assert.equal((await browser.request('/dashboard?search=' + 'a'.repeat(65))).status, 400)
+})
+
+// Exercise the real routes so the test covers both template selection and rendering.
+test('private templates render on the server and user text stays literal', async (t) => {
+  const { db, client } = await setup(t)
+  const browser = client()
+
+  // Check both modes of the public form before signing in.
+  const signIn = await browser.request('/login')
+  assert.match(signIn.html, /action="\/login"/)
+  assert.match(signIn.html, /href="\/register"/)
+  const signup = await browser.request('/register')
+  assert.match(signup.html, /autocomplete="new-password"/)
+  assert.doesNotMatch(signup.html, /<nav>|<script|{{/)
+
+  // The header and transfer form should both be present for a signed-in user.
+  const email = 'reader@example.com'
+  createUser(db, email, await hashPassword(password))
+  const page = await browser.login(email)
+  assert.match(page.html, /href="\/dashboard" aria-current="page"/)
+  assert.match(page.html, /Your first transfer will appear here/)
+  assert.doesNotMatch(page.html, /href="\/admin"|<script|{{/)
+
+  // A search string is data, even if it resembles a template instruction.
+  const literal = '{{title}}{{>header}}"&<tag>'
+  const result = await browser.request('/dashboard?search=' + encodeURIComponent(literal))
+  assert.ok(result.html.includes('value="{{title}}{{&gt;header}}&quot;&amp;&lt;tag&gt;"'))
+
+  // Signing in must not grant direct access to any template source.
+  for (const name of ['layout', 'login', 'dashboard', 'settings', 'admin', 'partials/brand',
+    'partials/csrf', 'partials/header', 'partials/footer']) {
+    assert.equal((await browser.request('/views/' + name + '.html')).status, 404)
+  }
+})
+
+// A typo in a template should be visible during development.
+test('the renderer reports missing values and unknown page templates', () => {
+  assert.throws(() => render('login', {}), /Missing template value theme/)
+  const data = { theme: 'light', title: 'Example', links: [], csrf: 'sample' }
+  assert.throws(() => render('unknown', data), /Unknown template unknown/)
 })

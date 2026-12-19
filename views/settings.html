@@ -1,0 +1,32 @@
+<div class="settings">
+  <article>
+    <h3>Preferences</h3>
+    <p>{{email}}</p>
+    <form method="post" action="/theme">
+      {{>csrf}}
+      <button name="theme" value="{{nextTheme}}">Switch to {{nextTheme}} mode</button>
+    </form>
+    <h3>Sessions</h3>
+    <p>Active sessions: {{count}}</p>
+    <form method="post" action="/revoke">
+      {{>csrf}}
+      <button>Sign out everywhere</button>
+    </form>
+  </article>
+  <article>
+    <h3>Change password</h3>
+    <p>Use 15–128 characters. Changing your password signs you out everywhere.</p>
+    <form method="post" action="/password">
+      {{>csrf}}
+      <label>
+        Current password
+        <input type="password" name="current" required autocomplete="current-password" maxlength="256" />
+      </label>
+      <label>
+        New password
+        <input type="password" name="password" required autocomplete="new-password" maxlength="256" />
+      </label>
+      <button>Update password</button>
+    </form>
+  </article>
+</div>

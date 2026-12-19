@@ -1,0 +1,36 @@
+<main class="entry">
+  <section class="intro">
+    {{>brand}}
+    <div>
+      <small>BEDROCK / BANKING</small>
+      <h1>Everyday<br />banking.</h1>
+      <p>Explore checking and savings with simulated money.</p>
+    </div>
+    <small>DEMO &nbsp; / &nbsp; SYNTHETIC DATA</small>
+  </section>
+  <section class="access">
+    <form method="post" action="{{action}}">
+      <small>DEMO BANKING</small>
+      <h2>{{title}}</h2>
+      {{#notice}}
+        <p role="alert">{{notice}}</p>
+      {{/notice}}
+      {{>csrf}}
+      <label>
+        Email address
+        <input required type="email" autocomplete="username" name="email" maxlength="254" />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required autocomplete="{{autocomplete}}" maxlength="256" />
+      </label>
+      {{#register}}
+        <p>Use 15–128 characters.</p>
+      {{/register}}
+      <button>{{title}} &nbsp; →</button>
+      {{#enabled}}
+        <p><a href="{{alternateUrl}}">{{alternateLabel}}</a></p>
+      {{/enabled}}
+    </form>
+  </section>
+</main>

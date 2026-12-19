@@ -4,7 +4,7 @@ Bedrock is one Node.js process and one local SQLite file. Start in [server.js](s
 It reads settings, opens the database and listens for browser requests.
 
 1. **Display the accounts.** A browser asks for `GET /dashboard`. [app.js](src/app.js) looks up
-   the session. [views.js](src/views.js) renders HTML with the balances, a form and the 20
+   the session. [views.js](src/views.js) prepares the data for the balances, a form and the 20
    latest transfers.
 2. **Submit the form.** The browser sends `POST /transfer`. The server checks the session,
    origin and form token. It gets the account owner from the session.
@@ -22,3 +22,8 @@ stores one signed amount. Moving $25.50 into savings records 2550 cents. Moving 
 
 Search for checking or savings to submit a GET form to the dashboard. Node filters the
 latest 20 transfers by source account and returns fresh HTML. Clear restores both directions.
+
+## Server-rendered pages
+
+[templates.js](src/templates.js) loads private [HTML files](views/) at startup. It escapes text,
+repeats rows and includes shared fragments. Only the finished page and stylesheet reach the browser.

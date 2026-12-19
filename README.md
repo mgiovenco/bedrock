@@ -31,3 +31,6 @@ Missing or blank settings stop startup. Restart after edits. Changing DATA_DIR o
 a different database. The server listens only on 127.0.0.1.
 
 Start the [line-by-line walkthrough](READING.md) for notes on the source files, templates and configuration.
+
+Edit the pages in [views/](views/) and restart Node to reload the templates. See the
+[template walkthrough](READING.md#from-javascript-to-an-html-page) for an example.
