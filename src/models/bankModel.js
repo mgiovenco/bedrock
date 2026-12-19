@@ -1,5 +1,5 @@
 // Use the database helper that commits a complete change or rolls it back.
-import { transaction } from './store.js'
+import { transaction } from '../database/database.js'
 
 // Positive entries move cents into savings. The two accounts always sum to $3,500.
 // Calculate both balances for one authenticated user.
@@ -60,4 +60,11 @@ export function transfer(db, id, { amount, from, request }) {
       from === 'checking' ? cents : -cents,
     )
   })
+}
+
+// History is a window onto the ledger. Balances still use every transfer.
+export function recentTransfers(db, id) {
+  return db
+    .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
+    .all(id)
 }

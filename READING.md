@@ -24,17 +24,19 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 ## From JavaScript to an HTML page
 
 Start with [dashboard.html](views/dashboard.html) and find `{{checkingBalance}}`.
-Then open [views.js](src/views.js) and find the matching property. Try changing
+Then open [bankController.js](src/controllers/bankController.js) and find the matching property. Try changing
 the **Checking** caption in the HTML file, restart Node and reload the page.
-The wording changes while the calculation in [bank.js](src/bank.js) stays the same.
+The wording changes while the calculation in [bankModel.js](src/models/bankModel.js) stays the same.
 
 ### Follow a request
 
+Look up `GET /dashboard` in [routes.js](src/routes.js). Follow `bank.dashboard` to its controller.
+
 1. [app.js](src/app.js) authenticates the request and checks the route and permissions.
-2. [views.js](src/views.js) selects a page and prepares its display values. For example,
+2. [bankController.js](src/controllers/bankController.js) prepares its display values. For example,
    `money(checking)` formats integer cents for the checking card.
-3. [templates.js](src/templates.js) starts with [layout.html](views/layout.html).
-   It reads each template from disk once at startup. Every request gets fresh values.
+3. [templates.js](src/rendering/templates.js) starts with [layout.html](views/layout.html).
+   Node reads each template from disk once at startup. Every request gets fresh values.
 4. The route returns the completed HTML. The browser fetches [style.css](public/style.css).
    No JavaScript runs in the browser.
 

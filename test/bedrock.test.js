@@ -1,5 +1,5 @@
 // Test placeholder errors directly as well as through the HTTP routes.
-import { render } from '../src/templates.js'
+import { render } from '../src/rendering/templates.js'
 // Use the built-in test runner.
 import test from 'node:test'
 // Compare actual and expected results with strict assertions.
@@ -17,11 +17,14 @@ import { once } from 'node:events'
 // Test configuration without reading real settings.
 import { config } from '../src/config.js'
 // Use the real SQLite helpers on temporary data.
-import { openStore, createUser } from '../src/store.js'
+import { openStore } from '../src/database/database.js'
+import { createUser } from '../src/models/userModel.js'
 // Start the same server the learner runs locally.
 import { app } from '../src/app.js'
 // Reuse the security functions and expiry constants.
-import { digest, hashPassword, verify, limiter, idle, lifetime } from '../src/security.js'
+import { digest, idle, lifetime } from '../src/security/sessions.js'
+import { hashPassword, verify } from '../src/security/passwords.js'
+import { limiter } from '../src/security/rateLimiter.js'
 
 // Make a fresh password for this test run.
 const password = randomUUID()
@@ -163,7 +166,10 @@ test('only approved assets, strict form origin, cookie flags and headers', async
     '/vendor.js',
     // Neither the old script nor the private banking module may be fetched.
     '/ui.js',
-    '/src/bank.js',
+    '/src/models/bankModel.js',
+    '/src/routes.js',
+    '/src/database/schema.sql',
+    '/src/controllers/bankController.js',
   ])
     // Every unavailable path should return 404.
     assert.equal((await request(path)).status, 404)
@@ -432,4 +438,27 @@ test('the renderer reports missing values and unknown page templates', () => {
   assert.throws(() => render('login', {}), /Missing template value theme/)
   const data = { theme: 'light', title: 'Example', links: [], csrf: 'sample' }
   assert.throws(() => render('unknown', data), /Unknown template unknown/)
+})
+
+// Exercise the access rules as a signed-out visitor, without relying on the navigation bar.
+test('private routes require a session and reject the wrong HTTP method', async (t) => {
+  const { client, cfg } = await setup(t)
+  const { request } = client()
+
+  // Private pages redirect guests. A POST to a read-only page has no route.
+  for (const path of ['/dashboard', '/settings', '/admin']) {
+    assert.equal((await request(path)).headers.get('location'), '/login')
+    assert.equal((await request(path, {})).status, 404)
+  }
+
+  // Private actions require authentication and cannot be triggered with GET.
+  for (const path of ['/transfer', '/theme', '/password', '/revoke', '/logout']) {
+    assert.equal((await request(path, {})).status, 401)
+    assert.equal((await request(path)).status, 404)
+  }
+
+  // Disabling registration removes both the form and the submission route.
+  cfg.register = false
+  assert.equal((await request('/register')).status, 404)
+  assert.equal((await request('/register', {})).status, 404)
 })

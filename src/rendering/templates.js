@@ -10,7 +10,7 @@ for (const file of [
   // Give shared fragments short names such as "brand".
   const name = file.split('/').pop()
   // Resolve the path relative to this module, independent of the working directory.
-  const url = new URL('../views/' + file + '.html', import.meta.url)
+  const url = new URL('../../views/' + file + '.html', import.meta.url)
   templates.set(name, readFileSync(url, 'utf8').trim())
 }
 

@@ -34,3 +34,10 @@ Start the [line-by-line walkthrough](READING.md) for notes on the source files, 
 
 Edit the pages in [views/](views/) and restart Node to reload the templates. See the
 [template walkthrough](READING.md#from-javascript-to-an-html-page) for an example.
+
+## Learn the MVC pattern
+
+Open [the route table](src/routes.js) and pick a URL. Follow its handler into
+[controllers](src/controllers/), look up its data in [models](src/models/) and
+find its HTML in [views](views/). The [transfer walkthrough](ARCHITECTURE.md)
+shows how the pieces work together.

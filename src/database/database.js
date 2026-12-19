@@ -41,28 +41,3 @@ export function openStore(dir) {
   // Return the open connection for later queries.
   return db
 }
-
-// Record an account event. The ID can be null for an unknown visitor.
-export function audit(db, id, event) {
-  // Bind the timestamp, actor and event name as SQL values.
-  db.prepare('INSERT INTO audit(occurred,actor,event) VALUES(?,?,?)').run(Date.now(), id, event)
-}
-
-// Expect an already hashed password. New users default to the ordinary role.
-export function createUser(db, email, password, role = 'user') {
-  // Keep account creation and its audit entry together.
-  return transaction(db, () => {
-    // Save the result so we can inspect the number of affected rows.
-    const result = db
-      // Ignore a conflicting email instead of replacing the existing account.
-      .prepare('INSERT OR IGNORE INTO users(email,password,role) VALUES(?,?,?)')
-      // Supply the three values separately from the SQL text.
-      .run(email, password, role)
-    // Record the new row ID only when an account was actually inserted.
-    if (result.changes) {
-      audit(db, result.lastInsertRowid, 'account.created')
-    }
-    // The admin command uses this count to detect duplicate accounts.
-    return result.changes
-  })
-}

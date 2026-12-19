@@ -1,7 +1,9 @@
 // Load the function that reads local settings.
 import { config } from './config.js'
 // Import the helper that opens SQLite and creates any missing tables.
-import { openStore } from './store.js'
+import { openStore } from './database/database.js'
+// Ask the user model whether first-run setup is needed.
+import { hasAdmin } from './models/userModel.js'
 // Import the function that builds the HTTP server and its routes.
 import { app } from './app.js'
 
@@ -10,8 +12,8 @@ const cfg = config()
 // Open the database in the configured folder and keep its connection for the server.
 const db = openStore(cfg.data)
 
-// SELECT 1 checks for any admin row. If get() finds none, show setup instructions.
-if (!db.prepare("SELECT 1 FROM users WHERE role='admin'").get()) {
+// Only print the setup hint when no administrator exists.
+if (!hasAdmin(db)) {
   // Print the following message in the terminal running Node.
   console.log(
     // The command in this string is an example for you to run in a second terminal.

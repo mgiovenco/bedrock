@@ -1,9 +1,11 @@
 // Use the same data directory as the web server.
 import { config } from '../src/config.js'
 // Reuse the database and account helpers.
-import { openStore, createUser } from '../src/store.js'
+import { openStore } from '../src/database/database.js'
+import { createUser } from '../src/models/userModel.js'
 // Load the email check, password hashing and random token generator.
-import { validEmail, hashPassword, token } from '../src/security.js'
+import { validEmail, hashPassword } from '../src/security/passwords.js'
+import { token } from '../src/security/sessions.js'
 
 // Validate the same settings as the server before processing the command.
 const cfg = config()
