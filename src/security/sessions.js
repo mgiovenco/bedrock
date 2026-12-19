@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from 'node:crypto'
-import * as sessions from '../models/sessionModel.js'
+import * as sessions from '../authentication/sessionRepository.js'
 
 // Guest forms and signed-in requests use separate cookies.
 export const sid = 'bedrock-sid'

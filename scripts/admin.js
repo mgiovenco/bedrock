@@ -2,7 +2,7 @@
 import { config } from '../src/config.js'
 // Reuse the database and account helpers.
 import { openStore } from '../src/database/database.js'
-import { createUser } from '../src/models/userModel.js'
+import { createUser } from '../src/authentication/authService.js'
 // Load the email check, password hashing and random token generator.
 import { validEmail, hashPassword } from '../src/security/passwords.js'
 import { token } from '../src/security/sessions.js'

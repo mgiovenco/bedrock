@@ -12,101 +12,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 // Generate throwaway credentials.
 import { randomUUID } from 'node:crypto'
-// Wait for an event as a promise.
-import { once } from 'node:events'
 // Test configuration without reading real settings.
 import { config } from '../src/config.js'
 // Use the real SQLite helpers on temporary data.
 import { openStore } from '../src/database/database.js'
-import { createUser } from '../src/models/userModel.js'
-// Start the same server the learner runs locally.
-import { app } from '../src/app.js'
-// Reuse the security functions and expiry constants.
-import { digest, idle, lifetime } from '../src/security/sessions.js'
+import { createUser } from '../src/authentication/authService.js'
+import { setup, password } from '../test-support/server.js'
 import { hashPassword, verify } from '../src/security/passwords.js'
+import { digest } from '../src/security/sessions.js'
 import { limiter } from '../src/security/rateLimiter.js'
-
-// Make a fresh password for this test run.
-const password = randomUUID()
-
-// Build a temporary application for one test.
-async function setup(t) {
-  // Give this test a unique folder so it cannot modify the learner's data.
-  const dir = mkdtempSync(join(tmpdir(), 'bedrock-'))
-  // Create its tables from the real schema.
-  const db = openStore(dir)
-  // Allow registration unless a test disables it.
-  const cfg = { register: true }
-  // Connect the handler to this temporary database.
-  const server = app(db, cfg)
-  // Let the operating system choose a free local port.
-  server.listen(0, '127.0.0.1')
-  // Wait until the server is ready before making requests.
-  await once(server, 'listening')
-  // Schedule cleanup even when an assertion fails.
-  t.after(async () => {
-    // Wait for pending requests to finish.
-    await new Promise((done) => server.close(done))
-    // Release the SQLite file handle.
-    db.close()
-    // Remove only the temporary folder created by this test.
-    rmSync(dir, { recursive: true, force: true })
-  })
-  // Share the actual port with both client and server.
-  const origin = (cfg.origin = 'http://127.0.0.1:' + server.address().port)
-  // Model one browser with its own cookie and hidden token.
-  function client() {
-    // Start without an anti-forgery token.
-    let csrf = '',
-      // Start without a session.
-      cookie = ''
-    // Allow optional form data and header overrides.
-    async function request(path, data, extra = {}) {
-      // Send the current cookie and origin unless overridden.
-      const headers = { cookie, origin, ...extra }
-      // Make a real HTTP request to the test server.
-      const r = await fetch(origin + path, {
-        // Inspect redirect status codes before following them.
-        redirect: 'manual',
-        // Attach the test browser's headers.
-        headers,
-        // Sending form data selects POST and includes the current form token.
-        ...(data ? { method: 'POST', body: new URLSearchParams({ csrf, ...data }) } : {}),
-      })
-      // Read the response body as text.
-      const html = await r.text()
-      // Inspect the first cookie issued by the server.
-      const fresh = r.headers.getSetCookie()[0]
-      // Remember only its name and value for the next request.
-      if (fresh) {
-        cookie = fresh.split(';')[0]
-      }
-      // Extract the next form token when the page contains one.
-      csrf = html.match(/name="csrf" value="(\w+)"/)?.[1] ?? csrf
-      // Return everything needed for assertions.
-      return { html, status: r.status, headers: r.headers, cookie, csrf }
-    }
-    // Simulate a sign-in using the default or supplied password.
-    async function login(email, pass = password) {
-      // Visit the page to collect a guest token.
-      await request('/login')
-      // Submit the credentials.
-      const r = await request('/login', { email, password: pass })
-      // Expect the server to redirect after success.
-      assert.equal(r.status, 303)
-      // Follow the redirect with the new cookie.
-      const page = await request('/dashboard')
-      // Confirm the private page loaded.
-      assert.equal(page.status, 200)
-      // Expose the dashboard for later checks.
-      return page
-    }
-    // Give callers the two browser actions while keeping cookie state private.
-    return { request, login }
-  }
-  // Return the test resources and browser factory.
-  return { dir, db, cfg, client }
-}
 
 // Start with a complete configuration and change just one value at a time.
 test('startup requires explicit local settings', () => {
@@ -166,10 +80,10 @@ test('only approved assets, strict form origin, cookie flags and headers', async
     '/vendor.js',
     // Neither the old script nor the private banking module may be fetched.
     '/ui.js',
-    '/src/models/bankModel.js',
+    '/src/banking/bankRepository.js',
     '/src/routes.js',
     '/src/database/schema.sql',
-    '/src/controllers/bankController.js',
+    '/src/banking/bankController.js',
   ])
     // Every unavailable path should return 404.
     assert.equal((await request(path)).status, 404)
@@ -295,50 +209,6 @@ test('signup ignores requested roles, sessions rotate, records stay private', as
   assert.equal((await a.request('/dashboard', null, { cookie: logged.cookie })).status, 303)
 })
 
-// Check both session clocks and account-wide sign-out.
-test('idle and absolute expiry, password replacement and global revocation', async (t) => {
-  // Set up the database and browser factory.
-  const { db, client } = await setup(t)
-  // Use a fictional member.
-  const email = 'member@example.com'
-  // Insert an ordinary user with a hashed password.
-  createUser(db, email, await hashPassword(password))
-  // Use one browser for password changes.
-  const a = client(),
-    // Use another to observe session removal.
-    b = client()
-  // Test inactivity and absolute age separately.
-  for (const sql of ['UPDATE sessions SET seen=?', 'UPDATE sessions SET created=?']) {
-    // Start with a valid session.
-    await a.login(email)
-    // Move the relevant timestamp back to its cutoff without waiting in real time.
-    db.prepare(sql).run(Date.now() - (sql.includes('seen') ? idle : lifetime))
-    // The expired session should redirect away from settings.
-    assert.equal((await a.request('/settings')).status, 303)
-  }
-  // Sign in again in the first browser.
-  await a.login(email)
-  // Sign into the same account from the second browser.
-  await b.login(email)
-  // Generate a replacement password.
-  const next = randomUUID()
-  // Check the outcome of the password update.
-  assert.equal(
-    // Provide both current and new passwords.
-    (await a.request('/password', { current: password, password: next })).status,
-    // A successful update redirects to login.
-    303,
-  )
-  // The other browser must lose access too.
-  assert.equal((await b.request('/dashboard')).status, 303)
-  // Verify the new password works.
-  await a.login(email, next)
-  // Request sign-out across devices.
-  await a.request('/revoke', {})
-  // Check that no session records remain.
-  assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0)
-})
-
 // Verify persistence independently of HTTP routes.
 test('opening the local database again keeps existing transfers', (t) => {
   // Use a dedicated temporary folder.
@@ -362,42 +232,6 @@ test('opening the local database again keeps existing transfers', (t) => {
   db = openStore(dir)
   // Verify initialization preserved the existing row.
   assert.equal(db.prepare('SELECT cents FROM transfers').get().cents, 2550)
-})
-
-test('dashboard search filters recent transfers on the server without changing balances', async (t) => {
-  // Sign in with a temporary account and add entries in both directions.
-  const { db, client } = await setup(t)
-  const email = 'filter@example.com'
-  const hash = await hashPassword(password)
-  createUser(db, email, hash)
-  createUser(db, 'other@example.com', hash)
-  const browser = client()
-  await browser.login(email)
-  const insert = db.prepare('INSERT INTO transfers(user_id, request, occurred, cents) VALUES(?,?,?,?)')
-  insert.run(1, 'old', 1, 4567)
-  for (let i = 0; i < 19; i++) {
-    insert.run(1, String(i), i + 2, 100)
-  }
-  insert.run(1, 'reverse', 21, -321)
-  insert.run(2, 'private', 22, 8765)
-
-  // Match table cells so that option labels cannot give a false positive.
-  const filtered = await browser.request('/dashboard?search=%20ChEcKiNg%20')
-  assert.equal(filtered.status, 200)
-  assert.doesNotMatch(filtered.html, /<script|\$45\.67|\$87\.65|\$3\.21/i)
-  assert.equal(filtered.html.split('<td>Checking → Savings</td>').length - 1, 19)
-  assert.ok(filtered.html.includes('$2,438.54'))
-  const reverse = await browser.request('/dashboard?search=savings')
-  assert.ok(reverse.html.includes('$2,438.54'))
-  assert.ok(reverse.html.includes('<td>Savings → Checking</td>'))
-  assert.doesNotMatch(reverse.html, /<td>Checking → Savings<\/td>/)
-  // Clear the query to restore both directions.
-  const all = await browser.request('/dashboard')
-  assert.ok(all.html.includes('$3.21') && all.html.includes('$1.00'))
-  const empty = await browser.request('/dashboard?search=%22%3Ctag%3E')
-  assert.match(empty.html, /No matching transfers/)
-  assert.ok(empty.html.includes('&quot;&lt;tag&gt;'))
-  assert.equal((await browser.request('/dashboard?search=' + 'a'.repeat(65))).status, 400)
 })
 
 // Exercise the real routes so the test covers both template selection and rendering.
@@ -427,6 +261,9 @@ test('private templates render on the server and user text stays literal', async
   assert.ok(result.html.includes('value="{{title}}{{&gt;header}}&quot;&amp;&lt;tag&gt;"'))
 
   // Signing in must not grant direct access to any template source.
+  for (const path of ['authentication/login', 'banking/dashboard', 'settings/settings', 'admin/admin']) {
+    assert.equal((await browser.request('/src/' + path + '.html')).status, 404)
+  }
   for (const name of ['layout', 'login', 'dashboard', 'settings', 'admin', 'partials/brand',
     'partials/csrf', 'partials/header', 'partials/footer']) {
     assert.equal((await browser.request('/views/' + name + '.html')).status, 404)

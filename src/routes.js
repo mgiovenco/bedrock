@@ -1,8 +1,8 @@
 // Each route pairs an HTTP method and path with an access rule and controller.
-import * as auth from './controllers/authController.js'
-import * as bank from './controllers/bankController.js'
-import * as settings from './controllers/settingsController.js'
-import * as admin from './controllers/adminController.js'
+import * as auth from './authentication/authController.js'
+import * as bank from './banking/bankController.js'
+import * as settings from './settings/settingsController.js'
+import * as admin from './admin/adminController.js'
 
 // Registration can be switched off independently of login.
 export const routes = {

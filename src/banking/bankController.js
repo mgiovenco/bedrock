@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { Failure, redirect } from '../http.js'
-import { balances, recentTransfers, transfer } from '../models/bankModel.js'
+import { accounts, transfer } from './bankService.js'
 import { showPage } from '../rendering/page.js'
 
 // Keep calculations in cents and format dollars only for display.
@@ -31,8 +31,7 @@ export function moveMoney(context) {
 function showAccounts(context, { error, search }) {
   const { db, user } = context
   // Compute balances from the whole ledger before limiting the displayed rows.
-  const { checking, savings } = balances(db, user.id)
-  const recent = recentTransfers(db, user.id)
+  const { checking, savings, recent } = accounts(db, user.id)
 
   // An absent search means the user wants both transfer directions.
   const query = search?.trim().toLowerCase()

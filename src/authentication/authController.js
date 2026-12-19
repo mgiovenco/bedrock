@@ -1,9 +1,6 @@
 import { Failure, redirect, send } from '../http.js'
-import { transaction } from '../database/database.js'
-import * as users from '../models/userModel.js'
-import * as sessions from '../models/sessionModel.js'
-import { audit } from '../models/auditModel.js'
-import { hashPassword, verify, validEmail, validPassword } from '../security/passwords.js'
+import { startSession, endSession, createUser } from './authService.js'
+import { hashPassword, validEmail, validPassword } from '../security/passwords.js'
 import { cookie, setCookie, token, digest, lifetime, sid, guest } from '../security/sessions.js'
 import { checkForm } from '../security/csrf.js'
 import { render } from '../rendering/templates.js'
@@ -59,16 +56,14 @@ export async function credentials({ db, cfg, req, res, ip, limit, user, path, fo
   // Handle new accounts first.
   if (reg) {
     // Hash the password and create an ordinary user.
-    users.createUser(db, email, await hashPassword(pass))
+    createUser(db, email, await hashPassword(pass))
     // Let the visitor sign in after registering.
     return redirect(res, '/login')
   }
-  // Retrieve the saved credential for this email.
-  const row = users.findByEmail(db, email)
-  // Wait for password verification even when no account matched.
-  if (!(await verify(pass, row?.password))) {
-    // Record failure without assigning it to an authenticated user.
-    audit(db, null, 'login.failed')
+
+  // The service returns a new session token only after it verifies the password.
+  const fresh = await startSession(db, email, pass)
+  if (!fresh) {
     // Return the form again so the visitor can retry.
     return send(
       // Write to this request's response.
@@ -81,17 +76,6 @@ export async function credentials({ db, cfg, req, res, ip, limit, user, path, fo
       'text/html',
     )
   }
-
-  // The password could have changed while the asynchronous check ran.
-  if (users.credentials(db, row.id)?.password !== row.password) {
-    throw new Failure(401)
-  }
-  const fresh = token()
-  // Commit the session and its audit event as a single change.
-  transaction(db, () => {
-    sessions.insert(db, digest(fresh), row.id, Date.now())
-    audit(db, row.id, 'login.success')
-  })
   // Give the browser the raw token and convert milliseconds to cookie seconds.
   setCookie(res, sid, fresh, lifetime / 1000)
   // Expire the temporary guest cookie.
@@ -102,10 +86,7 @@ export async function credentials({ db, cfg, req, res, ip, limit, user, path, fo
 
 // End just this browser's session.
 export function logout({ db, user, raw, res }) {
-  transaction(db, () => {
-    sessions.remove(db, digest(raw))
-    audit(db, user.id, 'logout')
-  })
+  endSession(db, user.id, raw)
   setCookie(res, sid, '', 0)
   return redirect(res, '/login')
 }

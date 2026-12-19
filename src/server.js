@@ -3,7 +3,7 @@ import { config } from './config.js'
 // Import the helper that opens SQLite and creates any missing tables.
 import { openStore } from './database/database.js'
 // Ask the user model whether first-run setup is needed.
-import { hasAdmin } from './models/userModel.js'
+import { hasAdmin } from './authentication/userRepository.js'
 // Import the function that builds the HTTP server and its routes.
 import { app } from './app.js'
 

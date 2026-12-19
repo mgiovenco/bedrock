@@ -1,15 +1,11 @@
 // Use the database helper that commits a complete change or rolls it back.
 import { transaction } from '../database/database.js'
+import { netMovement, recentTransfers, alreadyRecorded, recordTransfer } from './bankRepository.js'
 
 // Positive entries move cents into savings. The two accounts always sum to $3,500.
 // Calculate both balances for one authenticated user.
 export function balances(db, id) {
-  // Read the column named net from the query result.
-  const { net } = db
-    // Sum signed transfers and use zero if the user has no history.
-    .prepare('SELECT coalesce(sum(cents),0) AS net FROM transfers WHERE user_id=?')
-    // Bind the user ID to the question mark and fetch the single result.
-    .get(id)
+  const net = netMovement(db, id)
   // Subtract the same cents from checking that savings receives.
   return { checking: 250000 - net, savings: 100000 + net }
 }
@@ -40,7 +36,7 @@ export function transfer(db, id, { amount, from, request }) {
   // Reserve the SQLite write transaction before checking the balance.
   return transaction(db, () => {
     // Look for an earlier transfer with this user and form ID.
-    if (db.prepare('SELECT 1 FROM transfers WHERE user_id=? AND request=?').get(id, request)) {
+    if (alreadyRecorded(db, id, request)) {
       // Treat a repeat as already completed without inserting another row.
       return
     }
@@ -48,23 +44,12 @@ export function transfer(db, id, { amount, from, request }) {
     if (cents > balances(db, id)[from]) {
       return 'There is not enough money in that account.'
     }
-    // Bind these four values in the order of the column names.
-    db.prepare('INSERT INTO transfers(user_id,request,occurred,cents) VALUES(?,?,?,?)').run(
-      // The session supplies the owner.
-      id,
-      // This form ID distinguishes a retry from a new transfer.
-      request,
-      // Record the time in milliseconds since the Unix epoch.
-      Date.now(),
-      // Checking to savings adds to net. The reverse direction subtracts.
-      from === 'checking' ? cents : -cents,
-    )
+    // Moving out of checking adds to savings. Reversing the direction subtracts.
+    recordTransfer(db, id, request, from === 'checking' ? cents : -cents)
   })
 }
 
-// History is a window onto the ledger. Balances still use every transfer.
-export function recentTransfers(db, id) {
-  return db
-    .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
-    .all(id)
+// The dashboard shows a limited history, but the balances include every transfer.
+export function accounts(db, id) {
+  return { ...balances(db, id), recent: recentTransfers(db, id) }
 }
