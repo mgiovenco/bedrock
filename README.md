@@ -23,16 +23,15 @@ Missing or blank values stop startup. Restart after editing.
 | `DATA_DIR` | `./data` | Folder containing `bedrock.sqlite` |
 | `ALLOW_REGISTRATION` | `false` | Set to `true` to allow new accounts |
 
+## Learn the app
+
+Start in [server.js](src/server.js). Find `POST /transfer` near the top of
+[app.js](src/app.js), then follow `moveMoney` to [banking.js](src/banking.js).
+The HTML is in [views/](views/). Restart Node after editing a template.
+
+[Follow a transfer](ARCHITECTURE.md) · [Read the code](READING.md) · [Security](SECURITY.md)
+
 ## Tests
 
-Run `npm test` for the full suite. Each feature also has its own tests.
-Tests use temporary databases and leave your demo accounts alone.
-
-| Feature | Run from the project root |
-| --- | --- |
-| [Banking](src/banking/) | `node --test src/banking/bank.test.js` |
-| [Authentication](src/authentication/) | `node --test src/authentication/auth.test.js` |
-| [Settings](src/settings/) | `node --test src/settings/settings.test.js` |
-| [Admin](src/admin/) | `node --test src/admin/admin.test.js` |
-
-[Follow a transfer](ARCHITECTURE.md) · [Read the code](READING.md) · [Review security](SECURITY.md)
+Run `npm test` for the full suite or `node --test test/banking.test.js` for banking alone.
+The [tests](test/) use temporary databases and leave your demo accounts alone.

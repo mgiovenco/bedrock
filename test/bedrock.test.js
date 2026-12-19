@@ -1,5 +1,5 @@
 // Test placeholder errors directly as well as through the HTTP routes.
-import { render } from '../src/rendering/templates.js'
+import { render } from '../src/templates.js'
 // Use the built-in test runner.
 import test from 'node:test'
 // Compare actual and expected results with strict assertions.
@@ -15,12 +15,10 @@ import { randomUUID } from 'node:crypto'
 // Test configuration without reading real settings.
 import { config } from '../src/config.js'
 // Use the real SQLite helpers on temporary data.
-import { openStore } from '../src/database/database.js'
-import { createUser } from '../src/authentication/authService.js'
+import { openStore } from '../src/database.js'
+import { createUser } from '../src/users.js'
 import { setup, password } from '../test-support/server.js'
-import { hashPassword, verify } from '../src/security/passwords.js'
-import { digest } from '../src/security/sessions.js'
-import { limiter } from '../src/security/rateLimiter.js'
+import { hashPassword, verify, digest, limiter } from '../src/security.js'
 
 // Start with a complete configuration and change just one value at a time.
 test('startup requires explicit local settings', () => {
@@ -80,10 +78,10 @@ test('only approved assets, strict form origin, cookie flags and headers', async
     '/vendor.js',
     // Neither the old script nor the private banking module may be fetched.
     '/ui.js',
-    '/src/banking/bankRepository.js',
-    '/src/routes.js',
-    '/src/database/schema.sql',
-    '/src/banking/bankController.js',
+    '/src/banking.js',
+    '/src/security.js',
+    '/src/schema.sql',
+    '/src/users.js',
   ])
     // Every unavailable path should return 404.
     assert.equal((await request(path)).status, 404)
@@ -261,9 +259,6 @@ test('private templates render on the server and user text stays literal', async
   assert.ok(result.html.includes('value="{{title}}{{&gt;header}}&quot;&amp;&lt;tag&gt;"'))
 
   // Signing in must not grant direct access to any template source.
-  for (const path of ['authentication/login', 'banking/dashboard', 'settings/settings', 'admin/admin']) {
-    assert.equal((await browser.request('/src/' + path + '.html')).status, 404)
-  }
   for (const name of ['layout', 'login', 'dashboard', 'settings', 'admin', 'partials/brand',
     'partials/csrf', 'partials/header', 'partials/footer']) {
     assert.equal((await browser.request('/views/' + name + '.html')).status, 404)

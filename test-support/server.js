@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto'
 // Wait for an event as a promise.
 import { once } from 'node:events'
 // Use the real SQLite helpers on temporary data.
-import { openStore } from '../src/database/database.js'
+import { openStore } from '../src/database.js'
 // Start the same server the learner runs locally.
 import { app } from '../src/app.js'
 

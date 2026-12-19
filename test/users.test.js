@@ -1,11 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { setup, password } from '../../test-support/server.js'
-import { hashPassword } from '../security/passwords.js'
-import { createUser } from './authService.js'
-import { startSession, endSession } from './authService.js'
-import { currentUser } from '../security/sessions.js'
-import { count } from './sessionRepository.js'
+import { setup, password } from '../test-support/server.js'
+import { hashPassword, currentUser, sessionCount } from '../src/security.js'
+import { createUser, startSession, endSession } from '../src/users.js'
 
 // A regular logout must leave another browser's session intact.
 test('two sign-ins create independent sessions and logout removes just one', async (t) => {
@@ -16,12 +13,12 @@ test('two sign-ins create independent sessions and logout removes just one', asy
   const second = await startSession(db, email, password)
   const user = currentUser(db, first)
   assert.notEqual(first, second)
-  assert.equal(count(db, user.id), 2)
+  assert.equal(sessionCount(db, user.id), 2)
 
   endSession(db, user.id, first)
   assert.equal(currentUser(db, first), undefined)
   assert.equal(currentUser(db, second).id, user.id)
-  assert.equal(count(db, user.id), 1)
+  assert.equal(sessionCount(db, user.id), 1)
 })
 
 // Registration should never overwrite an existing account.

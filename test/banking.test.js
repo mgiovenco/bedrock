@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { setup, password } from '../../test-support/server.js'
-import { hashPassword } from '../security/passwords.js'
-import { createUser } from '../authentication/authService.js'
-import { balances, transfer } from './bankService.js'
-import { recentTransfers } from './bankRepository.js'
+import { setup, password } from '../test-support/server.js'
+import { hashPassword } from '../src/security.js'
+import { createUser } from '../src/users.js'
+import { balances, transfer, recentTransfers } from '../src/banking.js'
 
 // Spend the exact balance, retry the same request and then try one cent too much.
 test('a transfer can empty checking but never overdraw it or repeat a debit', async (t) => {

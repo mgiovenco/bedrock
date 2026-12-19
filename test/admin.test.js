@@ -1,10 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { setup, password } from '../../test-support/server.js'
-import { hashPassword } from '../security/passwords.js'
-import { createUser } from '../authentication/authService.js'
-import { activityHistory } from './adminService.js'
-import { audit } from './auditRepository.js'
+import { setup, password } from '../test-support/server.js'
+import { hashPassword } from '../src/security.js'
+import { createUser, activityHistory, audit } from '../src/users.js'
 
 // Check the displayed event order and the limit independently of HTML rendering.
 test('activity keeps the newest 50 events and labels unknown visitors', async (t) => {

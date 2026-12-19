@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { setup, password } from '../../test-support/server.js'
-import { hashPassword } from '../security/passwords.js'
-import { createUser } from '../authentication/authService.js'
+import { setup, password } from '../test-support/server.js'
+import { hashPassword, idle, lifetime } from '../src/security.js'
+import { createUser } from '../src/users.js'
 import { randomUUID } from 'node:crypto'
-import { idle, lifetime } from '../security/sessions.js'
 
 // Check both session clocks and account-wide sign-out.
 test('idle and absolute expiry, password replacement and global revocation', async (t) => {

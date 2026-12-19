@@ -1,11 +1,12 @@
-// Use the database helper that commits a complete change or rolls it back.
-import { transaction } from '../database/database.js'
-import { netMovement, recentTransfers, alreadyRecorded, recordTransfer } from './bankRepository.js'
+import { transaction } from './database.js'
 
 // Positive entries move cents into savings. The two accounts always sum to $3,500.
 // Calculate both balances for one authenticated user.
 export function balances(db, id) {
-  const net = netMovement(db, id)
+  // No previous transfers means zero net movement.
+  const { net } = db
+    .prepare('SELECT coalesce(sum(cents),0) AS net FROM transfers WHERE user_id=?')
+    .get(id)
   // Subtract the same cents from checking that savings receives.
   return { checking: 250000 - net, savings: 100000 + net }
 }
@@ -36,7 +37,10 @@ export function transfer(db, id, { amount, from, request }) {
   // Reserve the SQLite write transaction before checking the balance.
   return transaction(db, () => {
     // Look for an earlier transfer with this user and form ID.
-    if (alreadyRecorded(db, id, request)) {
+    const previous = db
+      .prepare('SELECT 1 FROM transfers WHERE user_id=? AND request=?')
+      .get(id, request)
+    if (previous) {
       // Treat a repeat as already completed without inserting another row.
       return
     }
@@ -45,11 +49,15 @@ export function transfer(db, id, { amount, from, request }) {
       return 'There is not enough money in that account.'
     }
     // Moving out of checking adds to savings. Reversing the direction subtracts.
-    recordTransfer(db, id, request, from === 'checking' ? cents : -cents)
+    const signedCents = from === 'checking' ? cents : -cents
+    db.prepare('INSERT INTO transfers(user_id,request,occurred,cents) VALUES(?,?,?,?)')
+      .run(id, request, Date.now(), signedCents)
   })
 }
 
-// The dashboard shows a limited history, but the balances include every transfer.
-export function accounts(db, id) {
-  return { ...balances(db, id), recent: recentTransfers(db, id) }
+// History is a window onto the ledger. Balances still use every transfer.
+export function recentTransfers(db, id) {
+  return db
+    .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
+    .all(id)
 }

@@ -1,17 +1,15 @@
-# Security in Bedrock
+# Bedrock security
 
-Bedrock is a local HTTP demo bound to `127.0.0.1`. Use fictional accounts and
-simulated money. Keep passwords, `.env` and the SQLite database private.
+Bedrock is a local HTTP learning app. Use fictional data and keep your passwords,
+`.env` and database private.
 
-| Check | Where it happens |
-| --- | --- |
-| Passwords | [passwords.js](src/security/passwords.js) hashes and verifies passwords using scrypt. |
-| Sessions | [sessions.js](src/security/sessions.js) handles cookies and expiry. SQLite stores token digests. |
-| Access | [app.js](src/app.js) enforces the permissions declared in [routes.js](src/routes.js). |
-| Forms | [http.js](src/http.js) checks the origin and body size. [csrf.js](src/security/csrf.js) checks the form token. |
-| Request limits | [rateLimiter.js](src/security/rateLimiter.js) counts requests in memory. |
-| Data | [Banking queries](src/banking/bankRepository.js) bind values separately from SQL and scope transfers to the signed-in user. |
-| Pages | [templates.js](src/rendering/templates.js) escapes dynamic values. The browser policy blocks scripts. |
+- [security.js](src/security.js) handles password hashing, cookies, session expiry,
+  form checks, response headers and request limits.
+- [app.js](src/app.js) checks access before calling each route handler.
+  The stylesheet is the only static file served.
+- [users.js](src/users.js) manages accounts and session revocation.
+- [banking.js](src/banking.js) binds SQL values and uses the signed-in owner's ID.
+- [templates.js](src/templates.js) escapes dynamic text. Browser scripts are blocked.
 
 Try signing in from two browsers, then choose **Sign out everywhere** in Settings.
-Both browsers should return to sign-in on their next visit to a private page.
+Both should return to sign-in on their next private page request.

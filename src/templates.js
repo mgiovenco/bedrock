@@ -4,17 +4,17 @@ import { readFileSync } from 'node:fs'
 // File names come from this list alone. Browser requests cannot select a file path.
 const templates = new Map()
 for (const file of [
-  '../authentication/login.html',
-  '../banking/dashboard.html',
-  '../settings/settings.html',
-  '../admin/admin.html',
-  '../../views/layout.html',
-  '../../views/partials/brand.html',
-  '../../views/partials/header.html',
-  '../../views/partials/footer.html',
-  '../../views/partials/csrf.html',
+  '../views/login.html',
+  '../views/dashboard.html',
+  '../views/settings.html',
+  '../views/admin.html',
+  '../views/layout.html',
+  '../views/partials/brand.html',
+  '../views/partials/header.html',
+  '../views/partials/footer.html',
+  '../views/partials/csrf.html',
 ]) {
-  // Use the filename as the template name, regardless of the feature folder.
+  // Use the filename as the template name, including shared fragments.
   const name = file.split('/').pop().replace('.html', '')
   const url = new URL(file, import.meta.url)
   templates.set(name, readFileSync(url, 'utf8').trim())

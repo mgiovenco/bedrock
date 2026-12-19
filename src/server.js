@@ -1,9 +1,9 @@
 // Load the function that reads local settings.
 import { config } from './config.js'
 // Import the helper that opens SQLite and creates any missing tables.
-import { openStore } from './database/database.js'
-// Ask the user model whether first-run setup is needed.
-import { hasAdmin } from './authentication/userRepository.js'
+import { openStore } from './database.js'
+// Ask the account helper whether first-run setup is needed.
+import { hasAdmin } from './users.js'
 // Import the function that builds the HTTP server and its routes.
 import { app } from './app.js'
 
