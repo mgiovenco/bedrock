@@ -1,1 +1,2 @@
+# Let Git detect text files and use LF line endings consistently on Windows and Unix.
 * text=auto eol=lf

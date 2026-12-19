@@ -1,20 +1,40 @@
+# Name the workflow in GitHub Actions.
 name: Bedrock tests
+# Run checks for pushes and pull requests.
 on: [push, pull_request]
+# Limit the access granted to the workflow token.
 permissions:
+  # Allow the runner to read repository files.
   contents: read
+# Group the work into jobs.
 jobs:
+  # Identify the test job.
   test:
+    # Choose how to repeat the job.
     strategy:
+      # Generate one run for each operating system.
       matrix:
+        # Check both Linux and Windows.
         os: [ubuntu-latest, windows-latest]
+    # Use the operating system selected for this run.
     runs-on: ${{ matrix.os }}
+    # Stop a stalled run after ten minutes.
     timeout-minutes: 10
+    # Execute the following steps in order.
     steps:
+      # Copy the revision being tested to the runner.
       - uses: actions/checkout@v4
+        # Configure the checkout action.
         with:
+          # Keep the token out of subsequent Git commands.
           persist-credentials: false
+      # Install the Node runtime.
       - uses: actions/setup-node@v4
+        # Configure the runtime setup step.
         with:
+          # Match the project's Node major version.
           node-version: 26
+          # Skip the dependency cache because no packages need installing.
           package-manager-cache: false
+      # Run the same tests used during local development.
       - run: npm test

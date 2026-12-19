@@ -29,3 +29,5 @@ The server listens only on 127.0.0.1. It saves local data in `data/bedrock.sqlit
 second user, copy `.env.example` to `.env`, set `ALLOW_REGISTRATION=true`, restart and sign out.
 You can also change PORT or DATA_DIR there. Changing the data directory opens a different
 database.
+
+Start the [line-by-line walkthrough](READING.md) for notes on the source files, templates and configuration.

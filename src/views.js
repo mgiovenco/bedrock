@@ -1,14 +1,24 @@
+// Load the server-side balance calculation.
 import { balances } from './bank.js'
+// Generate a separate random identifier for each transfer form.
 import { randomBytes } from 'node:crypto'
 
+// Escape text before inserting it into HTML.
 const esc = (s) =>
+  // Convert the value to a string so the replacements work.
   String(s)
+    // Handle ampersands first so later entities are not escaped twice.
     .replaceAll('&', '&amp;')
+    // Prevent text from starting an HTML tag.
     .replaceAll('<', '&lt;')
+    // Display the closing angle bracket literally.
     .replaceAll('>', '&gt;')
+    // Keep double quotes inside a quoted attribute.
     .replaceAll('"', '&quot;')
+    // Handle apostrophes as well.
     .replaceAll("'", '&#39;')
 
+// Reuse the same mountain mark and name on public and private pages.
 const brand = /* HTML */ `
   <div class="brand">
     <svg width="44" height="36" viewBox="0 0 48 38" aria-hidden="true">
@@ -27,10 +37,12 @@ const brand = /* HTML */ `
   </div>
 `
 
+// Include the server's anti-forgery value when submitting a form.
 const field = (csrf) => /* HTML */ `
   <input type="hidden" name="csrf" value="${csrf}" />
 `
 
+// Reuse a labeled password input with the right autocomplete hint.
 const pass = (label, name, type) => /* HTML */ `
   <label>
     ${label}
@@ -44,7 +56,9 @@ const pass = (label, name, type) => /* HTML */ `
   </label>
 `
 
+// Wrap a page fragment in a complete document with a default light theme.
 function page(title, body, theme = 'light') {
+  // Use a multiline string so the browser receives HTML without the server code.
   return /* HTML */ `
     <!doctype html>
     <html lang="en" data-theme="${theme}">
@@ -60,10 +74,15 @@ function page(title, body, theme = 'light') {
   `
 }
 
+// Render the public form using flags for sign-up and the optional error message.
 export function login(csrf, register, enabled, notice = '') {
+  // Use the same wording for the heading and submit button.
   const title = register ? 'Create account' : 'Sign in'
+  // Pass the title and form markup to the document wrapper.
   return page(
+    // Supply the browser tab title.
     title,
+    // The left panel explains the demo and the right panel contains the form.
     /* HTML */ `
       <main class="entry">
         <section class="intro">
@@ -118,14 +137,22 @@ export function login(csrf, register, enabled, notice = '') {
   )
 }
 
+// Create one reusable formatter for US dollar amounts.
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+// Convert integer cents to dollars only for display.
 const money = (cents) => dollars.format(cents / 100)
 
+// Build the accounts screen from the signed-in account and any validation error.
 function dashboard(db, user, csrf, error) {
+  // Ask the banking module for both balances.
   const { checking, savings } = balances(db, user.id)
+  // Query history separately so the display limit never affects balance calculations.
   const rows = db
+    // Select only the two fields displayed, newest 20 entries first.
     .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
+    // Bind the authenticated owner and return every matching row up to that limit.
     .all(user.id)
+  // Render the summary, movement form and filterable history together.
   return /* HTML */ `
     <section class="cards">
       <article>
@@ -212,8 +239,11 @@ function dashboard(db, user, csrf, error) {
   `
 }
 
+// Show the signed-in user's account preferences and session controls.
 function settings(db, user, csrf) {
+  // Read this owner's stored session count from the column aliased as n.
   const count = db.prepare('SELECT count(*) AS n FROM sessions WHERE user_id=?').get(user.id).n
+  // Use independent forms so each button submits just its own action.
   return /* HTML */ `
     <div class="settings">
       <article>
@@ -245,12 +275,18 @@ function settings(db, user, csrf) {
   `
 }
 
+// Render the activity page after the router has checked the admin role.
 function admin(db) {
+  // Read authentication and account events for the administrator.
   const events = db
+    // Prepare a join that keeps events with no matching account.
     .prepare(
+      // Include at most 50 recent events, using the account email when available.
       'SELECT occurred,email,event FROM audit LEFT JOIN users ON users.id=actor ORDER BY audit.id DESC LIMIT 50',
     )
+    // Collect all rows from that bounded result.
     .all()
+  // Render escaped event details and UTC timestamps in a table.
   return /* HTML */ `
     <article class="list">
       <h3>Recent activity</h3>
@@ -282,17 +318,29 @@ function admin(db) {
   `
 }
 
+// Assemble a private page using the authenticated user and selected route.
 export function workspace(db, user, csrf, path, error) {
+  // Start with links every signed-in user can see.
   const links = { '/dashboard': 'Accounts', '/settings': 'Settings' }
+  // Show the admin link only for admins. The router enforces permission separately.
   if (user.role === 'admin') links['/admin'] = 'Admin'
+  // Choose which page fragment to put under the shared navigation.
   const content =
+    // Check the admin route first.
     path === '/admin'
+      // Render account activity.
       ? admin(db)
+      // Otherwise check the preferences route.
       : path === '/settings'
+        // Render the settings forms.
         ? settings(db, user, csrf)
+        // Fall back to the accounts view, including any transfer error.
         : dashboard(db, user, csrf, error)
+  // Wrap the selected fragment in the standard document.
   return page(
+    // Use the current navigation label for the title.
     links[path],
+    // Render the shared header, sign-out form and selected content.
     /* HTML */ `
       <header>
         ${brand}
@@ -317,6 +365,7 @@ export function workspace(db, user, csrf, path, error) {
         <p>Practice account only. No real money moves.</p>
       </main>
     `,
+    // Apply this user's stored theme to the document.
     user.theme,
   )
 }

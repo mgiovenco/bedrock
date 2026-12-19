@@ -1,18 +1,30 @@
+# Keep locally installed packages out of commits.
 node_modules/
 
 # Local settings
+# Exclude local environment files by default.
 .env*
+# Allow the sample file so readers can see the supported settings.
 !.env.example
 
 # Private data and credentials
+# Keep the live database folder private.
 data/
+# Leave any local backup copies out of Git.
 backups/
+# Cover SQLite files and their journal sidecars.
 *.sqlite*
+# Also ignore databases using the shorter extension.
 *.db*
+# Exclude PEM files that may contain credentials.
 *.pem
+# Exclude private key files.
 *.key
 
 # Generated files
+# Skip runtime logs that may include local details.
 *.log
+# Ignore generated test coverage reports.
 coverage/
+# Skip Finder metadata on macOS.
 .DS_Store

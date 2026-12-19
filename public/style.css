@@ -1,369 +1,663 @@
+/* Apply the same sizing rule to every element. */
 * {
+  /* Include borders and padding in declared widths. */
   box-sizing: border-box;
 }
+/* Define the default palette once so components can reuse it. */
 :root {
+  /* Page background. */
   --bg: #f2f5f4;
+  /* Panel surface. */
   --card: white;
+  /* Primary text. */
   --ink: #142e32;
+  /* Secondary labels. */
   --sub: #526a70;
+  /* Links and primary actions. */
   --accent: #007460;
+  /* Selected item background. */
   --soft: #ddf5ec;
+  /* Dividers and outlines. */
   --line: #dde6e5;
+  /* Validation errors. */
   --red: #b04332;
 }
+/* Override the same palette when the user selects dark mode. */
 [data-theme='dark'] {
+  /* Dark page background. */
   --bg: #091b20;
+  /* Lighter panel surface. */
   --card: #122a31;
+  /* Bright reading text. */
   --ink: #eef8f6;
+  /* Low-contrast separators. */
   --line: #28434a;
+  /* Muted labels. */
   --sub: #a7bfc4;
+  /* Mint links and actions. */
   --accent: #6de5c1;
+  /* Selected items. */
   --soft: #173f3b;
+  /* Brighter error text. */
   --red: #ff9584;
+  /* Ask the browser to draw native controls in dark mode. */
   color-scheme: dark;
 }
+/* Set the defaults inherited throughout the page. */
 body {
+  /* Remove the browser's outer gap. */
   margin: 0;
+  /* Use the current theme's page color. */
   background: var(--bg);
+  /* Use the primary text color. */
   color: var(--ink);
+  /* Choose the text size, line spacing and font list. */
   font:
+    /* Use 15px text with lines one and a half times that size. */
     15px/1.5 'Segoe UI',
+    /* Try Arial if Segoe UI is unavailable. */
     Arial,
+    /* Fall back to the system sans-serif font. */
     sans-serif;
+  /* Use equal-width digits where supported so balances line up. */
   font-variant-numeric: tabular-nums;
 }
+/* Group the main heading. */
 h1,
+/* Include page headings. */
 h2,
+/* Include section headings. */
 h3,
+/* Include paragraphs in this reset. */
 p {
+  /* Remove default spacing before applying specific margins. */
   margin: 0;
 }
+/* Style the two largest headings together. */
 h1,
+/* Include the account page title. */
 h2 {
+  /* Bring letters closer together. */
   letter-spacing: -0.05em;
+  /* Keep multi-line headings compact. */
   line-height: 1.06;
 }
+/* Style the large welcome message. */
 h1 {
+  /* Scale with window width between the minimum and maximum sizes. */
   font-size: clamp(54px, 6vw, 94px);
+  /* Leave space above and below the headline. */
   margin: 22px 0;
 }
+/* Style the page title. */
 h2 {
+  /* Give it a consistent size. */
   font-size: 38px;
+  /* Leave extra space below before the first panel. */
   margin: 10px 0 32px;
 }
+/* Style section headings. */
 h3 {
+  /* Keep them smaller than the page heading. */
   font-size: 21px;
+  /* Tighten the lettering slightly. */
   letter-spacing: -0.025em;
 }
+/* Style supporting paragraphs. */
 p {
+  /* Use the quieter text color. */
   color: var(--sub);
+  /* Separate paragraphs vertically. */
   margin: 16px 0;
 }
+/* Align the mountain and name. */
 .brand,
+/* Use the same layout in the signed-in header. */
 header,
+/* Include navigation links. */
 nav,
+/* Include the history heading and filter. */
 .toolbar {
+  /* Arrange children in a row. */
   display: flex;
+  /* Center items vertically. */
   align-items: center;
+  /* Leave space between neighbors. */
   gap: 12px;
 }
+/* Emphasize the Bedrock name. */
 .brand {
+  /* Use bold lettering. */
   font-weight: 700;
+  /* Make the name larger than body text. */
   font-size: 24px;
+  /* Tighten the wordmark. */
   letter-spacing: -1px;
 }
+/* Target the mountain icon. */
 .brand svg,
+/* Include emphasized text. */
 strong,
+/* Include hyperlinks. */
 a {
+  /* Use the accent supplied by the current area. */
   color: var(--accent);
 }
+/* Group short captions. */
 small,
+/* Include table headings. */
 th {
+  /* Keep captions compact. */
   font-size: 12px;
+  /* Use secondary text. */
   color: var(--sub);
+  /* Space out the capitals. */
   letter-spacing: 0.095em;
+  /* Use a medium-bold weight. */
   font-weight: 650;
+  /* Show uppercase labels without changing HTML text. */
   text-transform: uppercase;
 }
+/* Lay out login and registration. */
 .entry {
+  /* Fill at least the small viewport height. */
   min-height: 100svh;
+  /* Use a grid for the two panels. */
   display: grid;
+  /* Give each side half the available space. */
   grid-template-columns: 1fr 1fr;
 }
+/* Style the welcome half of the sign-in screen. */
 .intro {
+  /* Use flexible layout. */
   display: flex;
+  /* Stack the brand, heading and footer. */
   flex-direction: column;
+  /* Spread these items vertically. */
   justify-content: space-between;
+  /* Anchor the decorative layer to this panel. */
   position: relative;
+  /* Clip decoration at the edges. */
   overflow: hidden;
+  /* Place a teal glow over the dark background. */
   background: radial-gradient(ellipse at 90% 86%, #086961, transparent 60%), #0b292f;
+  /* Make the headline white. */
   color: white;
+  /* Scale inner spacing with window dimensions. */
   padding: 8vh 6vw;
+  /* Give the mountain a brighter local accent. */
   --accent: #7af1c6;
+  /* Lighten captions for the dark panel. */
   --sub: #b5d9d5;
 }
+/* Draw the grid without adding HTML. */
 .intro:before {
+  /* Generate an empty decorative box. */
   content: '';
+  /* Take the layer out of the text flow. */
   position: absolute;
+  /* Cover the entire welcome panel. */
   inset: 0;
+  /* Layer two gradients to make a grid. */
   background:
+    /* Draw horizontal lines. */
     linear-gradient(#fff1 1px, transparent 1px),
+    /* Draw vertical lines. */
     linear-gradient(90deg, #fff1 1px, transparent 1px);
+  /* Repeat each tile at regular intervals. */
   background-size: 56px 56px;
+  /* Fade the grid near the top. */
   mask-image: linear-gradient(transparent 25%, black);
 }
+/* Select direct children of the intro. */
 .intro > * {
+  /* Paint the content above the earlier decorative layer. */
   position: relative;
 }
+/* Target the intro description. */
 .intro p {
+  /* Make the explanation easier to read. */
   font-size: 18px;
+  /* Limit line length on wide screens. */
   max-width: 350px;
 }
+/* Style the form half of the entry screen. */
 .access {
+  /* Use grid alignment for one form. */
   display: grid;
+  /* Center it on both axes. */
   place-items: center;
+  /* Leave responsive breathing room. */
   padding: 7vw;
+  /* Use the panel surface color. */
   background: var(--card);
 }
+/* Limit the sign-in form. */
 .access form {
+  /* Fit narrow screens and stop growing at 385px. */
   width: min(100%, 385px);
 }
+/* Wrap each control in its label. */
 label {
+  /* Start each label on its own line. */
   display: block;
+  /* Emphasize the field name. */
   font-weight: 600;
+  /* Separate neighboring fields. */
   margin: 18px 0;
 }
+/* Group text fields. */
 input,
+/* Include clickable buttons. */
 button {
+  /* Match surrounding typography. */
   font: inherit;
+  /* Give controls comfortable click targets. */
   padding: 12px 16px;
+  /* Round corners consistently. */
   border-radius: 8px;
+  /* Start with the main text color. */
   color: var(--ink);
 }
+/* Style text entry. */
 input {
+  /* Place the field below its label. */
   display: block;
+  /* Use the theme's input surface. */
   background: var(--card);
+  /* Outline the field with a subtle line. */
   border: 1px solid var(--line);
+  /* Fill the parent label. */
   width: 100%;
+  /* Separate the field from its caption. */
   margin-top: 6px;
 }
+/* Respect the HTML hidden attribute. */
 [hidden] {
+  /* Keep hidden rows and inputs invisible even when another rule sets display. */
   display: none !important;
 }
+/* Style primary buttons. */
 button {
+  /* Show that the action is clickable. */
   cursor: pointer;
+  /* Remove the default border. */
   border: 0;
+  /* Fill with the theme accent. */
   background: var(--accent);
+  /* Contrast the label with the fill. */
   color: var(--card);
+  /* Emphasize the action text. */
   font-weight: 650;
 }
+/* Give pointer feedback. */
 button:hover {
+  /* Brighten the button while hovered. */
   filter: brightness(1.14);
 }
+/* Indicate keyboard focus. */
 :focus-visible {
+  /* Draw a visible blue ring. */
   outline: 3px solid #489cdd;
+  /* Leave room around the focused element. */
   outline-offset: 3px;
 }
+/* Target the login submit button. */
 .access button {
+  /* Match the input width. */
   width: 100%;
+  /* Separate it from the password field. */
   margin-top: 12px;
 }
+/* Target form validation messages. */
 [role='alert'],
+/* Include the legacy loss style. */
 .loss {
+  /* Use the error color. */
   color: var(--red);
 }
+/* Style the signed-in top bar. */
 header {
+  /* Use a panel background. */
   background: var(--card);
+  /* Separate navigation from the page. */
   border-bottom: 1px solid var(--line);
+  /* Distribute the brand, links and sign-out button. */
   justify-content: space-between;
+  /* Keep the outer edges aligned with the page. */
   padding: 14px 5vw;
 }
+/* Group navigation links. */
 nav a,
+/* Include the secondary sign-out action. */
 .quiet {
+  /* Use a subdued label. */
   color: var(--sub);
+  /* Clear the primary background. */
   background: none;
+  /* Remove link underlines here. */
   text-decoration: none;
+  /* Enlarge the clickable area. */
   padding: 9px 12px;
+  /* Round the highlighted state. */
   border-radius: 7px;
+  /* Use a semibold label. */
   font-weight: 600;
 }
+/* Highlight the link under the pointer. */
 nav a:hover,
+/* Also highlight the active route marked by the server. */
 [aria-current='page'] {
+  /* Emphasize the text. */
   color: var(--accent);
+  /* Add the theme's soft fill. */
   background: var(--soft);
 }
+/* Constrain signed-in content. */
 .workspace {
+  /* Center it horizontally with vertical space. */
   margin: 42px auto;
+  /* Keep content away from window edges. */
   padding: 0 5vw;
+  /* Prevent very wide layouts. */
   max-width: 1360px;
 }
+/* Lay out the balance cards. */
 .cards,
+/* Share grid defaults with preferences. */
 .settings {
+  /* Use grid tracks for alignment. */
   display: grid;
+  /* Allocate equal columns to checking, savings and total. */
   grid-template-columns: repeat(3, 1fr);
+  /* Space cards apart. */
   gap: 18px;
+  /* Leave room before the next section. */
   margin-bottom: 26px;
 }
+/* Override the shared grid for settings. */
 .settings {
+  /* Use two equal panels. */
   grid-template-columns: 1fr 1fr;
 }
+/* Find later headings inside settings. */
 .settings h3:not(:first-child) {
+  /* Separate session controls from preferences. */
   margin-top: 34px;
 }
+/* Give every panel a common shape. */
 article {
+  /* Use the card color. */
   background: var(--card);
+  /* Round the outer corners. */
   border-radius: 14px;
+  /* Add a subtle outline. */
   border: 1px solid var(--line);
+  /* Inset the content. */
   padding: 26px;
+  /* Keep children within rounded edges. */
   overflow: hidden;
+  /* Provide a positioning reference for descendants. */
   position: relative;
 }
+/* Target balance values. */
 .cards h3 {
+  /* Make account totals prominent. */
   font-size: 28px;
+  /* Leave a small vertical gap. */
   margin: 7px 0;
 }
+/* Set emphasis consistently. */
 strong {
+  /* Use a semibold weight. */
   font-weight: 650;
 }
+/* Style panels containing tables. */
 .list {
+  /* Let rows reach the panel edges. */
   padding: 0;
 }
+/* Target list headings. */
 .list h3,
+/* Include empty-state messages. */
 .list p {
+  /* Restore space around text inside edge-to-edge panels. */
   margin: 20px 24px;
 }
+/* Arrange history controls. */
 .toolbar {
+  /* Push the title and filter to opposite ends. */
   justify-content: space-between;
 }
+/* Size the history filter. */
 .toolbar input {
+  /* Set a desktop width. */
   width: 240px;
+  /* Keep space around the field. */
   margin: 12px 20px;
+  /* Use compact internal spacing. */
   padding: 9px 14px;
 }
+/* Wrap wide tables. */
 .scroll {
+  /* Allow horizontal scrolling when needed. */
   overflow: auto;
 }
+/* Establish table layout. */
 table {
+  /* Share borders between adjacent cells. */
   border-collapse: collapse;
+  /* Keep dates and amounts on one line. */
   white-space: nowrap;
+  /* Fill the panel. */
   width: 100%;
+  /* Start with left alignment. */
   text-align: left;
 }
+/* Group column headers. */
 th,
+/* Include data cells. */
 td {
+  /* Pad each cell for easy scanning. */
   padding: 12px 22px;
+  /* Separate rows with a thin line. */
   border-top: 1px solid var(--line);
+  /* Right-align amounts by default. */
   text-align: right;
 }
+/* Distinguish header cells. */
 th {
+  /* Use the page color as a band. */
   background: var(--bg);
 }
+/* Target the first data column. */
 td:first-child,
+/* Match its heading. */
 th:first-child,
+/* Include the second data column. */
 td:nth-child(2),
+/* Match its heading too. */
 th:nth-child(2) {
+  /* Keep descriptive columns left aligned. */
   text-align: left;
 }
+/* Style bold text inside data cells. */
 td b {
+  /* Allow a fixed width inside a line. */
   display: inline-block;
+  /* Reserve space before adjacent text. */
   width: 65px;
 }
+/* Select the second column. */
 td:nth-child(2) {
+  /* Give secondary information a softer color. */
   color: var(--sub);
 }
+/* Size the unused miniature chart class. */
 .spark {
+  /* Set its horizontal extent. */
   width: 83px;
+  /* Limit its height. */
   height: 26px;
+  /* Align it with surrounding text. */
   vertical-align: middle;
 }
 
+/* Apply these overrides only on narrower screens. */
 @media (max-width: 820px) {
+  /* Stack the login sections. */
   .entry,
+  /* Stack the three balances. */
   .cards,
+  /* Stack settings panels too. */
   .settings {
+    /* Use one column instead of multiple tracks. */
     grid-template-columns: 1fr;
   }
+  /* Reorder the entry grid vertically. */
   .entry {
+    /* Let the intro fit its contents and the form occupy the remainder. */
     grid-template-rows: auto 1fr;
   }
+  /* Compact the welcome area. */
   .intro {
+    /* Reduce vertical padding. */
     padding: 22px 7vw;
   }
+  /* Hide intro children except the logo. */
   .intro > :not(.brand) {
+    /* Keep the actual form near the top. */
     display: none;
   }
+  /* Allow the top bar. */
   header,
+  /* And the history controls. */
   .toolbar {
+    /* To wrap onto another line when necessary. */
     flex-wrap: wrap;
   }
+  /* Adjust mobile navigation. */
   nav {
+    /* Place links after the brand and sign-out button. */
     order: 3;
+    /* Give the links their own row. */
     width: 100%;
+    /* Reclaim gaps between buttons. */
     gap: 0;
+    /* Allow scrolling when links exceed the row. */
     overflow: auto;
   }
+  /* Compact individual links. */
   nav a {
+    /* Reduce the inset. */
     padding: 8px;
+    /* Use smaller text. */
     font-size: 14px;
   }
+  /* Tighten the balance stack. */
   .cards {
+    /* Reduce space between cards. */
     gap: 8px;
   }
+  /* Target each balance panel. */
   .cards article {
+    /* Reduce internal padding. */
     padding: 14px;
   }
+  /* Compact the displayed balance. */
   .cards h3 {
+    /* Use a smaller number size. */
     font-size: 20px;
+    /* Allow inline placement. */
     display: inline;
+    /* Leave a narrow horizontal margin. */
     margin: 0 8px;
   }
+  /* Adjust the history filter. */
   .toolbar input {
+    /* Remove extra top spacing. */
     margin-top: 0;
+    /* Use available width. */
     width: 100%;
   }
+  /* Compact column headings. */
   th,
+  /* Compact body cells too. */
   td {
+    /* Leave more room for the text. */
     padding: 10px 14px;
   }
+  /* Reduce page margins. */
   .workspace {
+    /* Keep centering while shrinking vertical gaps. */
     margin: 26px auto;
   }
+  /* Target account captions. */
   .cards small {
+    /* Give each label its own line. */
     display: block;
   }
 }
 
+/* Distinguish the combined balance. */
 .total {
+  /* Tint the panel. */
   background: var(--soft);
+  /* Use the accent for the amount. */
   color: var(--accent);
 }
+/* Target the transfer panel. */
 .move {
+  /* Separate it from recent history. */
   margin-bottom: 26px;
 }
+/* Arrange the transfer controls. */
 .move form {
+  /* Use a flexible row. */
   display: flex;
+  /* Space fields consistently. */
   gap: 18px;
+  /* Align their lower edges. */
   align-items: end;
+  /* Let controls wrap on smaller screens. */
   flex-wrap: wrap;
+  /* Separate the form from its heading. */
   margin-top: 14px;
 }
+/* Size the transfer field groups. */
 .move label {
+  /* Start each at 225px and share remaining space. */
   flex: 1 1 225px;
+  /* Let the form gap control spacing. */
   margin: 0;
+  /* Permit shrinking within a narrow panel. */
   min-width: 0;
 }
+/* Match the direction selector to the amount input. */
 .move select {
+  /* Place it below the caption. */
   display: block;
+  /* Use the themed surface. */
   background: var(--card);
+  /* Inherit the text color. */
   color: inherit;
+  /* Fill the label width. */
   width: 100%;
+  /* Leave space after the caption. */
   margin-top: 6px;
+  /* Inset the selected text. */
   padding: 12px;
+  /* Add a subtle outline. */
   border: 1px solid var(--line);
+  /* Match the input corners. */
   border-radius: 8px;
+  /* Use the surrounding typeface. */
   font: inherit;
+  /* Match the text field height. */
   height: 49px;
 }
+/* Target the transfer action. */
 .move button {
+  /* Keep the button at least as tall as the adjacent fields. */
   min-height: 49px;
 }
