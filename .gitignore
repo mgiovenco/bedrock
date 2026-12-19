@@ -1,12 +1,18 @@
 node_modules/
+
+# Local settings
 .env*
 !.env.example
+
+# Private data and credentials
 data/
 backups/
 *.sqlite*
 *.db*
 *.pem
 *.key
+
+# Generated files
 *.log
 coverage/
 .DS_Store
