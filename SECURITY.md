@@ -11,7 +11,7 @@ Read [security.js](src/security.js) alongside [the tests](test/bedrock.test.js).
   view account events but cannot view another user’s transfers through the app.
 - **Forms.** The server checks the origin and anti-forgery token on submissions. Cookies use
   HttpOnly and SameSite=Strict. Amounts and transfer direction are validated on the server.
-- **Files.** Only the designated CSS and JavaScript files are served as static assets. Try
+- **Files.** Only the stylesheet is public. The browser policy blocks scripts. Try
   opening `/src/app.js` in your browser. The server should return 404.
 
 Keep the local database, passwords and .env file private.

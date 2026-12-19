@@ -20,5 +20,5 @@ It reads settings, opens the database and listens for browser requests.
 stores one signed amount. Moving $25.50 into savings records 2550 cents. Moving it back records
 −2550. The sum increases savings and decreases checking by the same amount.
 
-Try disabling JavaScript. The forms still work because the server renders the pages.
-[ui.js](public/ui.js) only filters rows already visible in the browser.
+Search for checking or savings to submit a GET form to the dashboard. Node filters the
+latest 20 transfers by source account and returns fresh HTML. Clear restores both directions.

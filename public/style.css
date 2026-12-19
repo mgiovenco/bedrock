@@ -429,14 +429,18 @@ strong {
   /* Push the title and filter to opposite ends. */
   justify-content: space-between;
 }
-/* Size the history filter. */
+/* Keep the GET form usable without client-side scripting. */
+.toolbar form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 24px;
+}
 .toolbar input {
-  /* Set a desktop width. */
-  width: 240px;
-  /* Keep space around the field. */
-  margin: 12px 20px;
-  /* Use compact internal spacing. */
-  padding: 9px 14px;
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
 }
 /* Wrap wide tables. */
 .scroll {
@@ -573,12 +577,10 @@ td:nth-child(2) {
     /* Leave a narrow horizontal margin. */
     margin: 0 8px;
   }
-  /* Adjust the history filter. */
-  .toolbar input {
-    /* Remove extra top spacing. */
-    margin-top: 0;
-    /* Use available width. */
+  /* Give the search controls their own row on small screens. */
+  .toolbar form {
     width: 100%;
+    margin-top: 0;
   }
   /* Compact column headings. */
   th,

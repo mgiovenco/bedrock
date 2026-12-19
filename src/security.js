@@ -85,8 +85,8 @@ export function headers(res) {
   for (const [key, value] of Object.entries({
     // Tell the browser where resources may come from.
     'Content-Security-Policy':
-      // Allow selected local assets and forms while denying frames and base URL changes.
-      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+      // Block browser scripts while allowing the local stylesheet and form submissions.
+      "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     // Ask the browser to respect declared content types.
     'X-Content-Type-Options': 'nosniff',
     // Send referrer information only within this origin.

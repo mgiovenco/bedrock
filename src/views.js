@@ -66,7 +66,6 @@ function page(title, body, theme = 'light') {
       <meta name="viewport" content="width=device-width,initial-scale=1" />
       <title>${esc(title)} · Bedrock</title>
       <link rel="stylesheet" href="/style.css" />
-      <script defer src="/ui.js"></script>
       <body>
         ${body}
       </body>
@@ -143,15 +142,26 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 const money = (cents) => dollars.format(cents / 100)
 
 // Build the accounts screen from the signed-in account and any validation error.
-function dashboard(db, user, csrf, error) {
+function dashboard(db, user, csrf, { error, search }) {
   // Ask the banking module for both balances.
   const { checking, savings } = balances(db, user.id)
   // Query history separately so the display limit never affects balance calculations.
-  const rows = db
+  const recent = db
     // Select only the two fields displayed, newest 20 entries first.
     .prepare('SELECT occurred,cents FROM transfers WHERE user_id=? ORDER BY id DESC LIMIT 20')
     // Bind the authenticated owner and return every matching row up to that limit.
     .all(user.id)
+  // Filter only this user's latest 20 entries, just as the original page did.
+  const query = search?.trim().toLowerCase()
+  const rows = recent.filter((row) => {
+    // An empty search leaves both directions visible.
+    if (!query) {
+      return true
+    }
+    // A single account name selects the source. Full direction labels also work.
+    const direction = row.cents > 0 ? 'checking → savings' : 'savings → checking'
+    return direction.startsWith(query)
+  })
   // Render the summary, movement form and filterable history together.
   return /* HTML */ `
     <section class="cards">
@@ -195,12 +205,18 @@ function dashboard(db, user, csrf, error) {
     <article class="list">
       <div class="toolbar">
         <h3>Recent transfers</h3>
-        <input
-          aria-label="Filter transfers"
-          type="search"
-          placeholder="Filter by direction"
-          hidden
-        />
+        <form method="get" action="/dashboard" role="search">
+          <input
+            aria-label="Filter by source account"
+            name="search"
+            type="search"
+            placeholder="Checking or savings"
+            maxlength="64"
+            value="${esc(search ?? '')}"
+          />
+          <button>Search</button>
+          <a href="/dashboard">Clear</a>
+        </form>
       </div>
       ${rows.length
         ? /* HTML */ `
@@ -232,9 +248,9 @@ function dashboard(db, user, csrf, error) {
             </div>
           `
         : ''}
-      <p id="empty" ${rows.length ? 'hidden' : ''}>
-        ${rows.length ? 'No matching transfers.' : 'Your first transfer will appear here.'}
-      </p>
+      ${!rows.length
+        ? `<p>${recent.length ? 'No matching transfers.' : 'Your first transfer will appear here.'}</p>`
+        : ''}
     </article>
   `
 }
@@ -319,7 +335,7 @@ function admin(db) {
 }
 
 // Assemble a private page using the authenticated user and selected route.
-export function workspace(db, user, csrf, path, error) {
+export function workspace(db, user, csrf, path, options) {
   // Start with links every signed-in user can see.
   const links = { '/dashboard': 'Accounts', '/settings': 'Settings' }
   // Show the admin link only for admins. The router enforces permission separately.
@@ -337,7 +353,7 @@ export function workspace(db, user, csrf, path, error) {
         // Render the settings forms.
         ? settings(db, user, csrf)
         // Fall back to the accounts view, including any transfer error.
-        : dashboard(db, user, csrf, error)
+        : dashboard(db, user, csrf, options)
   // Wrap the selected fragment in the standard document.
   return page(
     // Use the current navigation label for the title.

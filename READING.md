@@ -66,193 +66,188 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [66](src/views.js#L66) | Use the phone's actual viewport width. |
 | [67](src/views.js#L67) | Escape the title before showing it on the tab. |
 | [68](src/views.js#L68) | Load the shared styles. |
-| [69](src/views.js#L69) | Run the browser script after parsing. |
-| [70](src/views.js#L70) | Begin the visible content. |
-| [71](src/views.js#L71) | Insert the HTML assembled by the renderer. |
-| [78](src/views.js#L78) | Render the public form using flags for sign-up and the optional error message. |
-| [80](src/views.js#L80) | Use the same wording for the heading and submit button. |
-| [82](src/views.js#L82) | Pass the title and form markup to the document wrapper. |
-| [84](src/views.js#L84) | Supply the browser tab title. |
-| [86](src/views.js#L86) | The left panel explains the demo and the right panel contains the form. |
-| [87](src/views.js#L87) | Start the two-panel entry layout. |
-| [88](src/views.js#L88) | Open the introductory panel. |
-| [89](src/views.js#L89) | Insert the shared logo. |
-| [90](src/views.js#L90) | Group the headline with its explanation. |
-| [91](src/views.js#L91) | Identify the demo. |
-| [92](src/views.js#L92) | Start the main heading. |
-| [93](src/views.js#L93) | Display its first word. |
-| [94](src/views.js#L94) | Force a line break. |
-| [95](src/views.js#L95) | Finish the heading text. |
-| [97](src/views.js#L97) | Explain that the funds are simulated. |
-| [99](src/views.js#L99) | Keep spacing around the slash. |
-| [101](src/views.js#L101) | Start the form panel. |
-| [102](src/views.js#L102) | Choose the POST destination according to the current mode. |
-| [103](src/views.js#L103) | Label the demo. |
-| [104](src/views.js#L104) | Display the mode as a heading. |
-| [105](src/views.js#L105) | Check for a server message. |
-| [106](src/views.js#L106) | Build the warning fragment only if needed. |
-| [107](src/views.js#L107) | Escape the message and announce it as an alert. |
-| [109](src/views.js#L109) | Otherwise insert no warning. |
-| [110](src/views.js#L110) | Attach the guest form token. |
-| [111](src/views.js#L111) | Associate the caption and field. |
-| [112](src/views.js#L112) | Show the requested information. |
-| [113](src/views.js#L113) | Begin the email input. |
-| [114](src/views.js#L114) | Require an entry. |
-| [115](src/views.js#L115) | Enable basic browser email checks. |
-| [116](src/views.js#L116) | Tell password managers the email identifies the account. |
-| [117](src/views.js#L117) | Send the value as form.email. |
-| [118](src/views.js#L118) | Match the server email length limit. |
-| [121](src/views.js#L121) | Choose a password manager hint for sign-in or registration. |
-| [122](src/views.js#L122) | Show length guidance when creating a password. |
-| [123](src/views.js#L123) | Submit the form using its current title. |
-| [124](src/views.js#L124) | Check whether registration is enabled. |
-| [125](src/views.js#L125) | If enabled, offer a link between the two modes. |
-| [126](src/views.js#L126) | Give the link its own paragraph. |
-| [127](src/views.js#L127) | Point to the other public form. |
-| [128](src/views.js#L128) | Choose the appropriate link label. |
-| [132](src/views.js#L132) | Leave the switch out when registration is disabled. |
-| [141](src/views.js#L141) | Create one reusable formatter for US dollar amounts. |
-| [143](src/views.js#L143) | Convert integer cents to dollars only for display. |
-| [146](src/views.js#L146) | Build the accounts screen from the signed-in account and any validation error. |
-| [148](src/views.js#L148) | Ask the banking module for both balances. |
-| [150](src/views.js#L150) | Query history separately so the display limit never affects balance calculations. |
-| [152](src/views.js#L152) | Select only the two fields displayed, newest 20 entries first. |
-| [154](src/views.js#L154) | Bind the authenticated owner and return every matching row up to that limit. |
-| [156](src/views.js#L156) | Render the summary, movement form and filterable history together. |
-| [157](src/views.js#L157) | Group the three account cards. |
-| [158](src/views.js#L158) | Open the first panel. |
-| [159](src/views.js#L159) | Label the source balance. |
-| [160](src/views.js#L160) | Format checking for display. |
-| [162](src/views.js#L162) | Open the second panel. |
-| [163](src/views.js#L163) | Name the savings balance. |
-| [164](src/views.js#L164) | Format savings for display. |
-| [166](src/views.js#L166) | Highlight the total card. |
-| [167](src/views.js#L167) | Name the combined amount. |
-| [168](src/views.js#L168) | Add the two integer balances before formatting. |
-| [171](src/views.js#L171) | Open the money movement section. |
-| [172](src/views.js#L172) | Name the action. |
-| [173](src/views.js#L173) | Check for a transfer validation error. |
-| [174](src/views.js#L174) | Render a message only after a rejected request. |
-| [175](src/views.js#L175) | Escape and announce the reason. |
-| [177](src/views.js#L177) | Otherwise omit the message. |
-| [178](src/views.js#L178) | Send the fields to the banking route. |
-| [179](src/views.js#L179) | Include the session-specific form token. |
-| [180](src/views.js#L180) | Give this form its own random ID so a retry cannot create a second transfer. |
-| [181](src/views.js#L181) | Associate the dropdown with a caption. |
-| [182](src/views.js#L182) | Explain what the user chooses. |
-| [183](src/views.js#L183) | Send the selected source as form.from. |
-| [184](src/views.js#L184) | Use checking as the default source. |
-| [185](src/views.js#L185) | Offer the reverse direction. |
-| [188](src/views.js#L188) | Label the amount field. |
-| [189](src/views.js#L189) | Specify the currency. |
-| [190](src/views.js#L190) | Suggest a decimal keyboard while leaving exact validation to the server. |
-| [192](src/views.js#L192) | Submit the transfer. |
-| [195](src/views.js#L195) | Begin the history panel. |
-| [196](src/views.js#L196) | Place the heading beside the search box. |
-| [197](src/views.js#L197) | Name the list. |
-| [198](src/views.js#L198) | Start the filter control. |
-| [199](src/views.js#L199) | Supply a screen reader label. |
-| [200](src/views.js#L200) | Allow ui.js to find the search input. |
-| [201](src/views.js#L201) | Suggest searching by direction. |
-| [202](src/views.js#L202) | Keep the filter hidden until the browser script has rows to search. |
-| [205](src/views.js#L205) | Check whether the query returned any transfers. |
-| [206](src/views.js#L206) | Build the table only if there are rows. |
-| [207](src/views.js#L207) | Let wide tables scroll horizontally. |
-| [208](src/views.js#L208) | Represent history as tabular data. |
-| [209](src/views.js#L209) | Separate headings from the data rows. |
-| [210](src/views.js#L210) | Open the header row. |
-| [211](src/views.js#L211) | Name the source and destination column. |
-| [212](src/views.js#L212) | Specify the time zone. |
-| [213](src/views.js#L213) | Name the value column. |
-| [216](src/views.js#L216) | Start the rows searched by ui.js. |
-| [217](src/views.js#L217) | Read the current user's recent transfers. |
-| [218](src/views.js#L218) | Transform each database row into HTML. |
-| [219](src/views.js#L219) | Use r for the current transfer. |
-| [220](src/views.js#L220) | Open one record. |
-| [221](src/views.js#L221) | Choose the arrow direction from the sign. |
-| [222](src/views.js#L222) | Start the timestamp cell. |
-| [223](src/views.js#L223) | Format the stored milliseconds in UTC to minute precision. |
-| [225](src/views.js#L225) | Display magnitude because the direction is already visible. |
-| [229](src/views.js#L229) | Concatenate the generated rows without commas. |
-| [234](src/views.js#L234) | Skip the table if the account has no history. |
-| [235](src/views.js#L235) | Give ui.js a message it can reveal when filtering hides all rows. |
-| [236](src/views.js#L236) | Distinguish an empty search from a new account. |
-| [243](src/views.js#L243) | Show the signed-in user's account preferences and session controls. |
-| [245](src/views.js#L245) | Read this owner's stored session count from the column aliased as n. |
-| [247](src/views.js#L247) | Use independent forms so each button submits just its own action. |
-| [248](src/views.js#L248) | Place the settings panels in a grid. |
-| [249](src/views.js#L249) | Open the preferences panel. |
-| [250](src/views.js#L250) | Name the controls. |
-| [251](src/views.js#L251) | Display the account address as escaped text. |
-| [252](src/views.js#L252) | Submit theme changes separately. |
-| [253](src/views.js#L253) | Include the session form token. |
-| [254](src/views.js#L254) | Send the opposite theme when clicked. |
-| [255](src/views.js#L255) | Describe the change the button will make. |
-| [258](src/views.js#L258) | Introduce session management. |
-| [259](src/views.js#L259) | Display the count from SQLite. |
-| [260](src/views.js#L260) | Use the account-wide sign-out endpoint. |
-| [261](src/views.js#L261) | Attach the token to this separate form. |
-| [262](src/views.js#L262) | Explain that every device is affected. |
-| [265](src/views.js#L265) | Open the credential panel. |
-| [266](src/views.js#L266) | Name the password action. |
-| [267](src/views.js#L267) | Explain the length rule and sign-out consequence. |
-| [268](src/views.js#L268) | Submit the change to the password route. |
-| [269](src/views.js#L269) | Include the form token and current password control. |
-| [270](src/views.js#L270) | Mark the replacement as a new password for autofill. |
-| [271](src/views.js#L271) | Request the change. |
-| [279](src/views.js#L279) | Render the activity page after the router has checked the admin role. |
-| [281](src/views.js#L281) | Read authentication and account events for the administrator. |
-| [283](src/views.js#L283) | Prepare a join that keeps events with no matching account. |
-| [285](src/views.js#L285) | Include at most 50 recent events, using the account email when available. |
-| [288](src/views.js#L288) | Collect all rows from that bounded result. |
-| [290](src/views.js#L290) | Render escaped event details and UTC timestamps in a table. |
-| [291](src/views.js#L291) | Open the admin list. |
-| [292](src/views.js#L292) | Label the event history. |
-| [293](src/views.js#L293) | Keep the table usable on small screens. |
-| [294](src/views.js#L294) | Use a table to align events. |
-| [295](src/views.js#L295) | Begin the column labels. |
-| [296](src/views.js#L296) | Group the labels in one row. |
-| [297](src/views.js#L297) | Describe the time zone. |
-| [298](src/views.js#L298) | Identify the actor column. |
-| [299](src/views.js#L299) | Identify the action column. |
-| [302](src/views.js#L302) | Begin event records. |
-| [303](src/views.js#L303) | Take the query result. |
-| [304](src/views.js#L304) | Transform every event into markup. |
-| [305](src/views.js#L305) | Use e for one audit event. |
-| [306](src/views.js#L306) | Open the event row. |
-| [307](src/views.js#L307) | Convert milliseconds into a UTC timestamp. |
-| [308](src/views.js#L308) | Escape the email or use Anonymous for an unknown actor. |
-| [309](src/views.js#L309) | Escape the event name before display. |
-| [313](src/views.js#L313) | Combine event rows without separator text. |
-| [322](src/views.js#L322) | Assemble a private page using the authenticated user and selected route. |
-| [324](src/views.js#L324) | Start with links every signed-in user can see. |
-| [326](src/views.js#L326) | Show the admin link only for admins. The router enforces permission separately. |
-| [330](src/views.js#L330) | Choose which page fragment to put under the shared navigation. |
-| [332](src/views.js#L332) | Check the admin route first. |
-| [334](src/views.js#L334) | Render account activity. |
-| [336](src/views.js#L336) | Otherwise check the preferences route. |
-| [338](src/views.js#L338) | Render the settings forms. |
-| [340](src/views.js#L340) | Fall back to the accounts view, including any transfer error. |
-| [342](src/views.js#L342) | Wrap the selected fragment in the standard document. |
-| [344](src/views.js#L344) | Use the current navigation label for the title. |
-| [346](src/views.js#L346) | Render the shared header, sign-out form and selected content. |
-| [347](src/views.js#L347) | Begin the shared signed-in header. |
-| [348](src/views.js#L348) | Reuse the mountain mark. |
-| [349](src/views.js#L349) | Group the page links. |
-| [350](src/views.js#L350) | Read route and label pairs. |
-| [351](src/views.js#L351) | Turn each pair into a link. |
-| [352](src/views.js#L352) | Unpack the URL and its display name. |
-| [353](src/views.js#L353) | Identify the current page for styling and assistive technology. |
-| [356](src/views.js#L356) | Combine links into one navigation fragment. |
-| [358](src/views.js#L358) | Submit logout through POST. |
-| [359](src/views.js#L359) | Bind the sign-out request to this session. |
-| [360](src/views.js#L360) | End this browser's session. |
-| [363](src/views.js#L363) | Begin the selected private page. |
-| [364](src/views.js#L364) | Remind users that balances are simulated. |
-| [365](src/views.js#L365) | Use the current route's label as the page heading. |
-| [366](src/views.js#L366) | Insert the selected page fragment. |
-| [367](src/views.js#L367) | Keep the demo disclaimer visible. |
-| [371](src/views.js#L371) | Apply this user's stored theme to the document. |
+| [69](src/views.js#L69) | Begin the visible content. |
+| [70](src/views.js#L70) | Insert the HTML assembled by the renderer. |
+| [77](src/views.js#L77) | Render the public form using flags for sign-up and the optional error message. |
+| [79](src/views.js#L79) | Use the same wording for the heading and submit button. |
+| [81](src/views.js#L81) | Pass the title and form markup to the document wrapper. |
+| [83](src/views.js#L83) | Supply the browser tab title. |
+| [85](src/views.js#L85) | The left panel explains the demo and the right panel contains the form. |
+| [86](src/views.js#L86) | Start the two-panel entry layout. |
+| [87](src/views.js#L87) | Open the introductory panel. |
+| [88](src/views.js#L88) | Insert the shared logo. |
+| [89](src/views.js#L89) | Group the headline with its explanation. |
+| [90](src/views.js#L90) | Identify the demo. |
+| [91](src/views.js#L91) | Start the main heading. |
+| [92](src/views.js#L92) | Display its first word. |
+| [93](src/views.js#L93) | Force a line break. |
+| [94](src/views.js#L94) | Finish the heading text. |
+| [96](src/views.js#L96) | Explain that the funds are simulated. |
+| [98](src/views.js#L98) | Keep spacing around the slash. |
+| [100](src/views.js#L100) | Start the form panel. |
+| [101](src/views.js#L101) | Choose the POST destination according to the current mode. |
+| [102](src/views.js#L102) | Label the demo. |
+| [103](src/views.js#L103) | Display the mode as a heading. |
+| [104](src/views.js#L104) | Check for a server message. |
+| [105](src/views.js#L105) | Build the warning fragment only if needed. |
+| [106](src/views.js#L106) | Escape the message and announce it as an alert. |
+| [108](src/views.js#L108) | Otherwise insert no warning. |
+| [109](src/views.js#L109) | Attach the guest form token. |
+| [110](src/views.js#L110) | Associate the caption and field. |
+| [111](src/views.js#L111) | Show the requested information. |
+| [112](src/views.js#L112) | Begin the email input. |
+| [113](src/views.js#L113) | Require an entry. |
+| [114](src/views.js#L114) | Enable basic browser email checks. |
+| [115](src/views.js#L115) | Tell password managers the email identifies the account. |
+| [116](src/views.js#L116) | Send the value as form.email. |
+| [117](src/views.js#L117) | Match the server email length limit. |
+| [120](src/views.js#L120) | Choose a password manager hint for sign-in or registration. |
+| [121](src/views.js#L121) | Show length guidance when creating a password. |
+| [122](src/views.js#L122) | Submit the form using its current title. |
+| [123](src/views.js#L123) | Check whether registration is enabled. |
+| [124](src/views.js#L124) | If enabled, offer a link between the two modes. |
+| [125](src/views.js#L125) | Give the link its own paragraph. |
+| [126](src/views.js#L126) | Point to the other public form. |
+| [127](src/views.js#L127) | Choose the appropriate link label. |
+| [131](src/views.js#L131) | Leave the switch out when registration is disabled. |
+| [140](src/views.js#L140) | Create one reusable formatter for US dollar amounts. |
+| [142](src/views.js#L142) | Convert integer cents to dollars only for display. |
+| [145](src/views.js#L145) | Build the accounts screen from the signed-in account and any validation error. |
+| [147](src/views.js#L147) | Ask the banking module for both balances. |
+| [149](src/views.js#L149) | Query history separately so the display limit never affects balance calculations. |
+| [151](src/views.js#L151) | Select only the two fields displayed, newest 20 entries first. |
+| [153](src/views.js#L153) | Bind the authenticated owner and return every matching row up to that limit. |
+| [166](src/views.js#L166) | Render the summary, movement form and filterable history together. |
+| [167](src/views.js#L167) | Group the three account cards. |
+| [168](src/views.js#L168) | Open the first panel. |
+| [169](src/views.js#L169) | Label the source balance. |
+| [170](src/views.js#L170) | Format checking for display. |
+| [172](src/views.js#L172) | Open the second panel. |
+| [173](src/views.js#L173) | Name the savings balance. |
+| [174](src/views.js#L174) | Format savings for display. |
+| [176](src/views.js#L176) | Highlight the total card. |
+| [177](src/views.js#L177) | Name the combined amount. |
+| [178](src/views.js#L178) | Add the two integer balances before formatting. |
+| [181](src/views.js#L181) | Open the money movement section. |
+| [182](src/views.js#L182) | Name the action. |
+| [183](src/views.js#L183) | Check for a transfer validation error. |
+| [184](src/views.js#L184) | Render a message only after a rejected request. |
+| [185](src/views.js#L185) | Escape and announce the reason. |
+| [187](src/views.js#L187) | Otherwise omit the message. |
+| [188](src/views.js#L188) | Send the fields to the banking route. |
+| [189](src/views.js#L189) | Include the session-specific form token. |
+| [190](src/views.js#L190) | Give this form its own random ID so a retry cannot create a second transfer. |
+| [191](src/views.js#L191) | Associate the dropdown with a caption. |
+| [192](src/views.js#L192) | Explain what the user chooses. |
+| [193](src/views.js#L193) | Send the selected source as form.from. |
+| [194](src/views.js#L194) | Use checking as the default source. |
+| [195](src/views.js#L195) | Offer the reverse direction. |
+| [198](src/views.js#L198) | Label the amount field. |
+| [199](src/views.js#L199) | Specify the currency. |
+| [200](src/views.js#L200) | Suggest a decimal keyboard while leaving exact validation to the server. |
+| [202](src/views.js#L202) | Submit the transfer. |
+| [205](src/views.js#L205) | Begin the history panel. |
+| [206](src/views.js#L206) | Place the heading beside the search box. |
+| [207](src/views.js#L207) | Name the list. |
+| [208](src/views.js#L208) | Submit a GET form so the server can filter the latest 20 transfers. |
+| [221](src/views.js#L221) | Show the table only when there are matches. |
+| [222](src/views.js#L222) | Build the table only if there are rows. |
+| [223](src/views.js#L223) | Let wide tables scroll horizontally. |
+| [224](src/views.js#L224) | Represent history as tabular data. |
+| [225](src/views.js#L225) | Separate headings from the data rows. |
+| [226](src/views.js#L226) | Open the header row. |
+| [227](src/views.js#L227) | Name the source and destination column. |
+| [228](src/views.js#L228) | Specify the time zone. |
+| [229](src/views.js#L229) | Name the value column. |
+| [232](src/views.js#L232) | Start the server-filtered rows. |
+| [233](src/views.js#L233) | Read the current user's recent transfers. |
+| [234](src/views.js#L234) | Transform each database row into HTML. |
+| [235](src/views.js#L235) | Use r for the current transfer. |
+| [236](src/views.js#L236) | Open one record. |
+| [237](src/views.js#L237) | Choose the arrow direction from the sign. |
+| [238](src/views.js#L238) | Start the timestamp cell. |
+| [239](src/views.js#L239) | Format the stored milliseconds in UTC to minute precision. |
+| [241](src/views.js#L241) | Display magnitude because the direction is already visible. |
+| [245](src/views.js#L245) | Concatenate the generated rows without commas. |
+| [250](src/views.js#L250) | Skip the table when there are no matching entries. |
+| [251](src/views.js#L251) | Show a message only when no rows are visible. |
+| [252](src/views.js#L252) | Distinguish an empty search result from a new account. |
+| [259](src/views.js#L259) | Show the signed-in user's account preferences and session controls. |
+| [261](src/views.js#L261) | Read this owner's stored session count from the column aliased as n. |
+| [263](src/views.js#L263) | Use independent forms so each button submits just its own action. |
+| [264](src/views.js#L264) | Place the settings panels in a grid. |
+| [265](src/views.js#L265) | Open the preferences panel. |
+| [266](src/views.js#L266) | Name the controls. |
+| [267](src/views.js#L267) | Display the account address as escaped text. |
+| [268](src/views.js#L268) | Submit theme changes separately. |
+| [269](src/views.js#L269) | Include the session form token. |
+| [270](src/views.js#L270) | Send the opposite theme when clicked. |
+| [271](src/views.js#L271) | Describe the change the button will make. |
+| [274](src/views.js#L274) | Introduce session management. |
+| [275](src/views.js#L275) | Display the count from SQLite. |
+| [276](src/views.js#L276) | Use the account-wide sign-out endpoint. |
+| [277](src/views.js#L277) | Attach the token to this separate form. |
+| [278](src/views.js#L278) | Explain that every device is affected. |
+| [281](src/views.js#L281) | Open the credential panel. |
+| [282](src/views.js#L282) | Name the password action. |
+| [283](src/views.js#L283) | Explain the length rule and sign-out consequence. |
+| [284](src/views.js#L284) | Submit the change to the password route. |
+| [285](src/views.js#L285) | Include the form token and current password control. |
+| [286](src/views.js#L286) | Mark the replacement as a new password for autofill. |
+| [287](src/views.js#L287) | Request the change. |
+| [295](src/views.js#L295) | Render the activity page after the router has checked the admin role. |
+| [297](src/views.js#L297) | Read authentication and account events for the administrator. |
+| [299](src/views.js#L299) | Prepare a join that keeps events with no matching account. |
+| [301](src/views.js#L301) | Include at most 50 recent events, using the account email when available. |
+| [304](src/views.js#L304) | Collect all rows from that bounded result. |
+| [306](src/views.js#L306) | Render escaped event details and UTC timestamps in a table. |
+| [307](src/views.js#L307) | Open the admin list. |
+| [308](src/views.js#L308) | Label the event history. |
+| [309](src/views.js#L309) | Keep the table usable on small screens. |
+| [310](src/views.js#L310) | Use a table to align events. |
+| [311](src/views.js#L311) | Begin the column labels. |
+| [312](src/views.js#L312) | Group the labels in one row. |
+| [313](src/views.js#L313) | Describe the time zone. |
+| [314](src/views.js#L314) | Identify the actor column. |
+| [315](src/views.js#L315) | Identify the action column. |
+| [318](src/views.js#L318) | Begin event records. |
+| [319](src/views.js#L319) | Take the query result. |
+| [320](src/views.js#L320) | Transform every event into markup. |
+| [321](src/views.js#L321) | Use e for one audit event. |
+| [322](src/views.js#L322) | Open the event row. |
+| [323](src/views.js#L323) | Convert milliseconds into a UTC timestamp. |
+| [324](src/views.js#L324) | Escape the email or use Anonymous for an unknown actor. |
+| [325](src/views.js#L325) | Escape the event name before display. |
+| [329](src/views.js#L329) | Combine event rows without separator text. |
+| [338](src/views.js#L338) | Assemble a private page using the authenticated user and selected route. |
+| [340](src/views.js#L340) | Start with links every signed-in user can see. |
+| [342](src/views.js#L342) | Show the admin link only for admins. The router enforces permission separately. |
+| [346](src/views.js#L346) | Choose which page fragment to put under the shared navigation. |
+| [348](src/views.js#L348) | Check the admin route first. |
+| [350](src/views.js#L350) | Render account activity. |
+| [352](src/views.js#L352) | Otherwise check the preferences route. |
+| [354](src/views.js#L354) | Render the settings forms. |
+| [356](src/views.js#L356) | Fall back to the accounts view, including any transfer error. |
+| [358](src/views.js#L358) | Wrap the selected fragment in the standard document. |
+| [360](src/views.js#L360) | Use the current navigation label for the title. |
+| [362](src/views.js#L362) | Render the shared header, sign-out form and selected content. |
+| [363](src/views.js#L363) | Begin the shared signed-in header. |
+| [364](src/views.js#L364) | Reuse the mountain mark. |
+| [365](src/views.js#L365) | Group the page links. |
+| [366](src/views.js#L366) | Read route and label pairs. |
+| [367](src/views.js#L367) | Turn each pair into a link. |
+| [368](src/views.js#L368) | Unpack the URL and its display name. |
+| [369](src/views.js#L369) | Identify the current page for styling and assistive technology. |
+| [372](src/views.js#L372) | Combine links into one navigation fragment. |
+| [374](src/views.js#L374) | Submit logout through POST. |
+| [375](src/views.js#L375) | Bind the sign-out request to this session. |
+| [376](src/views.js#L376) | End this browser's session. |
+| [379](src/views.js#L379) | Begin the selected private page. |
+| [380](src/views.js#L380) | Remind users that balances are simulated. |
+| [381](src/views.js#L381) | Use the current route's label as the page heading. |
+| [382](src/views.js#L382) | Insert the selected page fragment. |
+| [383](src/views.js#L383) | Keep the demo disclaimer visible. |
+| [387](src/views.js#L387) | Apply this user's stored theme to the document. |
 
 ## README.md
 
@@ -301,8 +296,8 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [19](ARCHITECTURE.md#L19) | Existing tables survive subsequent startups. |
 | [20](ARCHITECTURE.md#L20) | The sign of the amount records its direction. |
 | [21](ARCHITECTURE.md#L21) | Equal positive and negative entries cancel. |
-| [23](ARCHITECTURE.md#L23) | Try a transfer with scripting off. |
-| [24](ARCHITECTURE.md#L24) | Searching existing rows is a browser convenience. |
+| [23](ARCHITECTURE.md#L23) | Use the GET form to filter by source account. |
+| [24](ARCHITECTURE.md#L24) | The server filters the latest 20 entries before sending the page. |
 
 ## SECURITY.md
 

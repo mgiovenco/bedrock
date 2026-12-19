@@ -1,6 +1,6 @@
 // Load the built-in HTTP server.
 import { createServer } from 'node:http'
-// Read the two public assets once at startup.
+// Read the public stylesheet once at startup.
 import { readFileSync } from 'node:fs'
 // Check the format of the socket address.
 import { isIP } from 'node:net'
@@ -43,22 +43,9 @@ import { login, workspace } from './views.js'
 // Delegate balance checks and money movement to the banking module.
 import { transfer } from './bank.js'
 
-// Build a lookup table keyed by public URL.
-const assets = new Map(
-  // Start with the only files a visitor may fetch directly.
-  [
-    // Serve the stylesheet with its CSS media type.
-    ['/style.css', 'text/css'],
-    // Serve the browser script as JavaScript.
-    ['/ui.js', 'text/javascript'],
-  // Convert each pair into a Map entry.
-  ].map(([path, type]) => [
-    // Use the URL as the key.
-    path,
-    // Read bytes relative to this module and remember how to serve them.
-    { type, data: readFileSync(new URL('../public' + path, import.meta.url)) },
-  ]),
-)
+// Read the only public file once. No request can choose a path on disk.
+const stylesheet = readFileSync(new URL('../public/style.css', import.meta.url))
+
 // Signed-in GET requests can display these pages.
 const pages = ['/dashboard', '/settings', '/admin']
 // These paths accept changes through POST.
@@ -141,12 +128,9 @@ export function app(db, cfg) {
     if (!post && req.method !== 'GET') {
       throw new Failure(405)
     }
-    // Handle the two public files before the page routes.
-    if (!post && assets.has(path)) {
-      // Look up cached bytes and media type.
-      const { type, data } = assets.get(path)
-      // Return the asset without running the account logic.
-      return send(res, 200, data, type)
+    // Serve CSS directly. All pages are rendered on the server.
+    if (!post && path === '/style.css') {
+      return send(res, 200, stylesheet, 'text/css')
     }
 
     // Only explicitly listed routes are reachable.
@@ -299,7 +283,15 @@ export function app(db, cfg) {
     db.prepare('UPDATE sessions SET seen=? WHERE digest=?').run(Date.now(), digest(raw))
     // A GET can now return the authorized page.
     if (!post) {
-      return send(res, 200, workspace(db, user, csrf, path), 'text/html')
+      // GET forms put their fields in the URL. Only the dashboard accepts a search.
+      const params = new URLSearchParams(req.url.split('?').slice(1).join('?'))
+      const search = path === '/dashboard' ? params.get('search') : null
+      // A missing search means the user wants to see all recent transfers.
+      if (search && search.length > 64) {
+        throw new Failure(400)
+      }
+      const html = workspace(db, user, csrf, path, { search })
+      return send(res, 200, html, 'text/html')
     }
 
     // Only authenticated form submissions reach this point.
@@ -310,7 +302,7 @@ export function app(db, cfg) {
       // A validation message means no money moved.
       if (error) {
         // Show that message on the accounts page with a fresh form.
-        return send(res, 400, workspace(db, user, csrf, '/dashboard', error), 'text/html')
+        return send(res, 400, workspace(db, user, csrf, '/dashboard', { error }), 'text/html')
       }
       // Reload balances after a successful or repeated transfer.
       return redirect(res, '/dashboard')

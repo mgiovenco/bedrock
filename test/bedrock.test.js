@@ -159,6 +159,9 @@ test('only approved assets, strict form origin, cookie flags and headers', async
     '/data/bedrock.sqlite',
     // Unlisted script.
     '/vendor.js',
+    // Neither the old script nor the private banking module may be fetched.
+    '/ui.js',
+    '/src/bank.js',
   ])
     // Every unavailable path should return 404.
     assert.equal((await request(path)).status, 404)
@@ -178,6 +181,10 @@ test('only approved assets, strict form origin, cookie flags and headers', async
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/)
   // Private responses should opt out of caching.
   assert.equal(r.headers.get('cache-control'), 'no-store')
+  // The browser gets CSS and HTML, with scripts forbidden by policy.
+  assert.match(r.headers.get('content-security-policy'), /script-src 'none'/)
+  assert.doesNotMatch(r.html, /<script/i)
+  assert.match((await request('/style.css')).headers.get('content-type'), /text\/css/)
   // A mismatched guest token must fail.
   assert.equal((await request('/login', { csrf: 'bad' })).status, 403)
   // Check the response to a foreign form submission.
@@ -347,4 +354,40 @@ test('opening the local database again keeps existing transfers', (t) => {
   db = openStore(dir)
   // Verify initialization preserved the existing row.
   assert.equal(db.prepare('SELECT cents FROM transfers').get().cents, 2550)
+})
+
+test('dashboard search filters recent transfers on the server without changing balances', async (t) => {
+  // Sign in with a temporary account and add entries in both directions.
+  const { db, client } = await setup(t)
+  const email = 'filter@example.com'
+  const hash = await hashPassword(password)
+  createUser(db, email, hash)
+  createUser(db, 'other@example.com', hash)
+  const browser = client()
+  await browser.login(email)
+  const insert = db.prepare('INSERT INTO transfers(user_id, request, occurred, cents) VALUES(?,?,?,?)')
+  insert.run(1, 'old', 1, 4567)
+  for (let i = 0; i < 19; i++) {
+    insert.run(1, String(i), i + 2, 100)
+  }
+  insert.run(1, 'reverse', 21, -321)
+  insert.run(2, 'private', 22, 8765)
+
+  // Match table cells so that option labels cannot give a false positive.
+  const filtered = await browser.request('/dashboard?search=%20ChEcKiNg%20')
+  assert.equal(filtered.status, 200)
+  assert.doesNotMatch(filtered.html, /<script|\$45\.67|\$87\.65|\$3\.21/i)
+  assert.equal(filtered.html.split('<td>Checking → Savings</td>').length - 1, 19)
+  assert.ok(filtered.html.includes('$2,438.54'))
+  const reverse = await browser.request('/dashboard?search=savings')
+  assert.ok(reverse.html.includes('$2,438.54'))
+  assert.ok(reverse.html.includes('<td>Savings → Checking</td>'))
+  assert.doesNotMatch(reverse.html, /<td>Checking → Savings<\/td>/)
+  // Clear the query to restore both directions.
+  const all = await browser.request('/dashboard')
+  assert.ok(all.html.includes('$3.21') && all.html.includes('$1.00'))
+  const empty = await browser.request('/dashboard?search=%22%3Ctag%3E')
+  assert.match(empty.html, /No matching transfers/)
+  assert.ok(empty.html.includes('&quot;&lt;tag&gt;'))
+  assert.equal((await browser.request('/dashboard?search=' + 'a'.repeat(65))).status, 400)
 })
