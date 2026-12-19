@@ -1,25 +1,45 @@
-// Use Node's path helper to turn relative folders into absolute paths.
+// Turn the configured database folder into an absolute path.
 import { resolve } from 'node:path'
 
-// Read actual environment variables by default. Tests can supply a plain object.
+// Report the exact setting that needs attention without printing its value.
+function required(env, name) {
+  // Environment variables arrive as strings. A missing key gives us undefined.
+  const value = env[name]
+  // Treat an empty string or whitespace alone as a missing setting.
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw Error('Missing ' + name + '. Set it in .env or the process environment.')
+  }
+  return value
+}
+
+// Both startup commands validate settings before opening the database.
 export function config(env = process.env) {
-  // Convert the port from text to a number, defaulting to 3000 when absent.
-  const port = Number(env.PORT ?? 3000)
-  // Reject fractional values and numbers outside the usable port range.
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid PORT')
-  // Stop if someone tries to run the learning demo in production mode.
+  // Refuse production mode even if all the local settings are valid.
   if (env.NODE_ENV === 'production') throw Error('Bedrock is a local learning app')
-  // Build the exact local address used to validate requests.
-  const origin = 'http://127.0.0.1:' + port
-  // Group the settings into one object for the caller.
+
+  // Check the text before conversion so inputs like 3e3 cannot silently become 3000.
+  const portText = required(env, 'PORT')
+  const port = Number(portText)
+  if (!/^[0-9]+$/.test(portText) || port < 1 || port > 65535) {
+    throw Error('Invalid PORT. Use a whole number from 1 to 65535.')
+  }
+
+  // Never let a missing directory silently select a different database.
+  const directory = required(env, 'DATA_DIR')
+  // The string 'false' is truthy in JavaScript, so compare the text explicitly.
+  const registration = required(env, 'ALLOW_REGISTRATION')
+  if (registration !== 'true' && registration !== 'false') {
+    throw Error('Invalid ALLOW_REGISTRATION. Use true or false.')
+  }
+
+  // Only return a settings object once every required value has passed.
   return {
-    // The server listens on this port.
     port,
-    // The browser must submit forms from this origin.
-    origin,
-    // Resolve the database folder relative to the working directory.
-    data: resolve(env.DATA_DIR || 'data'),
-    // Only the literal text true opens the registration page.
-    register: env.ALLOW_REGISTRATION === 'true',
+    // Keep the HTTP listener and form origin on the same local address.
+    origin: 'http://127.0.0.1:' + port,
+    // Resolve relative paths from the working directory.
+    data: resolve(directory),
+    // Convert the validated text to a boolean.
+    register: registration === 'true',
   }
 }

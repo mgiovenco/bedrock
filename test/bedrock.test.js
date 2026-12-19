@@ -101,21 +101,32 @@ async function setup(t) {
   return { dir, db, cfg, client }
 }
 
-// Check local defaults and independent rate limits.
-test('configuration stays local and rate budgets are enforced', () => {
-  // Production mode must stop startup.
-  assert.throws(() => config({ NODE_ENV: 'production' }))
-  // Compare the derived origin with the expected local address.
-  assert.equal(
-    // Supply a custom port and an irrelevant external origin.
-    config({ PORT: '4040', ORIGIN: 'https://example.org' }).origin,
-    // The host must remain on the loopback interface.
-    'http://127.0.0.1:4040',
-  )
-  // Disallow a zero port in normal configuration.
-  assert.throws(() => config({ PORT: '0' }))
-  // Require an explicit opt-in for registration.
-  assert.equal(config({}).register, false)
+// Start with a complete configuration and change just one value at a time.
+test('startup requires explicit local settings', () => {
+  const env = { PORT: '4040', DATA_DIR: './demo', ALLOW_REGISTRATION: 'false' }
+  // Valid settings keep the listener local and respect either registration choice.
+  assert.equal(config(env).origin, 'http://127.0.0.1:4040')
+  assert.equal(config(env).register, false)
+  assert.equal(config({ ...env, ALLOW_REGISTRATION: 'true' }).register, true)
+  assert.throws(() => config({ ...env, NODE_ENV: 'production' }), /local learning app/)
+
+  // Missing or blank values must identify the exact key that stopped startup.
+  for (const key of Object.keys(env)) {
+    for (const value of [undefined, '', '   ']) {
+      assert.throws(() => config({ ...env, [key]: value }), new RegExp('Missing ' + key))
+    }
+  }
+
+  // Reject ambiguous numbers and typos instead of quietly choosing a setting.
+  for (const PORT of ['0', '65536', '1.5', '3e3', 'abc']) {
+    assert.throws(() => config({ ...env, PORT }), /Invalid PORT/)
+  }
+  for (const ALLOW_REGISTRATION of ['yes', 'FALSE', '0']) {
+    assert.throws(() => config({ ...env, ALLOW_REGISTRATION }), /Invalid ALLOW_REGISTRATION/)
+  }
+})
+
+test('rate budgets are independent for each caller', () => {
   // Create a counter unique to this test.
   const limit = limiter()
   // Use the first caller's entire one-request allowance.

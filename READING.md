@@ -16,7 +16,7 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [8](package.json#L8) | Close the runtime requirements. |
 | [9](package.json#L9) | Define shortcuts that npm can run. |
 | [10](package.json#L10) | npm start loads .env if present and starts the web server. |
-| [11](package.json#L11) | npm run admin uses the same optional settings to create the first administrator. |
+| [11](package.json#L11) | npm run admin uses the same required settings to create the first administrator. |
 | [12](package.json#L12) | npm test runs Node's built-in test discovery. |
 | [13](package.json#L13) | Close the scripts section. |
 | [14](package.json#L14) | Close the package object. |
@@ -262,7 +262,7 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [3](README.md#L3) | The browser submits requests, Node runs the logic and SQLite persists it. |
 | [4](README.md#L4) | Use made-up accounts because this is a learning exercise. |
 | [6](README.md#L6) | These steps run the application locally. |
-| [8](README.md#L8) | Node includes the SQLite driver and the test runner. |
+| [8](README.md#L8) | The example file gives you explicit values to review before starting. |
 | [10](README.md#L10) | The double dash forwards the email argument to the admin script. |
 | [11](README.md#L11) | The generated password appears in your terminal. |
 | [12](README.md#L12) | The address points to the loopback network interface. |
@@ -276,7 +276,7 @@ Start with [server.js](src/server.js). Read the comment above each statement, th
 | [25](README.md#L25) | Follow the transfer flow first. |
 | [26](README.md#L26) | Read about the checks surrounding it next. |
 | [28](README.md#L28) | The database file contains private local state. |
-| [29](README.md#L29) | Registration is optional and disabled by default. |
+| [29](README.md#L29) | Choose true or false explicitly. The sample uses false. |
 | [30](README.md#L30) | The server reads these values at startup. |
 | [31](README.md#L31) | Switching the folder back restores access to the previous file. |
 

@@ -5,6 +5,9 @@ import { openStore, createUser } from '../src/store.js'
 // Load the email check, password hashing and random token generator.
 import { validEmail, hashPassword, token } from '../src/security.js'
 
+// Validate the same settings as the server before processing the command.
+const cfg = config()
+
 // Node puts the first argument after the script name at index 2. Normalize it for login.
 const email = (process.argv[2] || '').trim().toLowerCase()
 // Explain how to run the command if the address is missing or malformed.
@@ -14,7 +17,7 @@ if (!process.stdout.isTTY)
   // Stop before a generated password could be written to a redirected output file.
   throw Error('Use a private interactive terminal to receive the generated password')
 // Open the same SQLite file used by npm start.
-const db = openStore(config().data)
+const db = openStore(cfg.data)
 // Guarantee cleanup even if account creation fails.
 try {
   // Take 40 random hexadecimal characters for the initial password.
