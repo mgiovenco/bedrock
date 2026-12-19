@@ -42,8 +42,8 @@ export function cookie(req,name) {
   const v=pair?.slice(name.length+1)
   return v && /^[a-f0-9]{64}$/.test(v) ? v : ''
 }
-export function setCookie(res,prod,name,value,age) {
-  res.appendHeader('Set-Cookie',name+'='+value+'; Path=/; SameSite=Strict; HttpOnly; Max-Age='+age+(prod?'; Secure':''))
+export function setCookie(res,name,value,age) {
+  res.appendHeader('Set-Cookie',name+'='+value+'; Path=/; SameSite=Strict; HttpOnly; Max-Age='+age)
 }
 export async function readForm(req,origin) {
   if (req.headers.origin!==origin) throw new Failure(403)

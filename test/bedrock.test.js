@@ -1,9 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,rmSync,readdirSync} from 'node:fs'
+import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {execFileSync} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
 import {config} from '../src/config.js'
@@ -12,10 +11,10 @@ import {app} from '../src/app.js'
 import {digest,hashPassword,verify,limiter,idle,lifetime} from '../src/security.js'
 
 const password=randomUUID()
-async function setup(t,prod=false){
+async function setup(t){
   const dir=mkdtempSync(join(tmpdir(),'bedrock-'))
   const db=openStore(dir)
-  const cfg={prod,register:true}
+  const cfg={register:true}
   const server=app(db,cfg)
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
@@ -28,7 +27,7 @@ async function setup(t,prod=false){
   function client(){
     let csrf='',cookie=''
     async function request(path,data,extra={}){
-      const headers={cookie,origin,...(prod?{'x-real-ip':'192.0.2.1'}:{}),...extra}
+      const headers={cookie,origin,...extra}
       const r=await fetch(origin+path,{redirect:'manual',headers,...(data?{method:'POST',body:new URLSearchParams({csrf,...data})}:{})})
       const html=await r.text()
       const fresh=r.headers.getSetCookie()[0]
@@ -49,10 +48,11 @@ async function setup(t,prod=false){
   return {dir,db,cfg,client}
 }
 
-test('production configuration fails closed and rate budgets are enforced',()=>{
+test('configuration stays local and rate budgets are enforced',()=>{
   assert.throws(()=>config({NODE_ENV:'production'}))
-  assert.throws(()=>config({NODE_ENV:'development',ORIGIN:'http://example.org'}))
-  assert.equal(config({NODE_ENV:'production',ORIGIN:'https://example.org'}).register,false)
+  assert.equal(config({PORT:'4040',ORIGIN:'https://example.org'}).origin,'http://127.0.0.1:4040')
+  assert.throws(()=>config({PORT:'0'}))
+  assert.equal(config({}).register,false)
   const limit=limiter()
   limit('a',1,60000)
   assert.throws(()=>limit('a',1,60000),{status:429})
@@ -60,7 +60,7 @@ test('production configuration fails closed and rate budgets are enforced',()=>{
 })
 
 test('only approved assets, strict form origin, cookie flags and headers',async t=>{
-  const {client,cfg}=await setup(t,true)
+  const {client,cfg}=await setup(t)
   const {request}=client()
   cfg.register=false
   for(const path of ['/register','/src/app.js','/.env','/data/bedrock.sqlite','/vendor.js'])
@@ -68,8 +68,8 @@ test('only approved assets, strict form origin, cookie flags and headers',async 
   assert.equal((await request('/admin')).headers.get('location'),'/login')
   const r=await request('/login')
   const [pair,...flags]=r.headers.get('set-cookie').split('; ')
-  assert.match(pair,/^__Host-bedrock-guest=/)
-  for(const flag of ['HttpOnly','SameSite=Strict','Secure','Path=/'])assert.ok(flags.includes(flag))
+  assert.match(pair,/^bedrock-guest=/)
+  for(const flag of ['HttpOnly','SameSite=Strict','Path=/'])assert.ok(flags.includes(flag))
   assert.equal(r.headers.get('referrer-policy'),'same-origin')
   assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/)
   assert.equal(r.headers.get('cache-control'),'no-store')
@@ -135,17 +135,13 @@ test('idle and absolute expiry, password replacement and global revocation',asyn
   assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,0)
 })
 
-test('online backup can be reopened with data but no active sessions',async t=>{
-  const {db,dir,client}=await setup(t)
-  const email='sample@example.com'
-  createUser(db,email,await hashPassword(password))
-  await client().login(email)
-  const dest=join(dir,'copy')
-  execFileSync(process.execPath,['scripts/backup.js',dest],{env:{...process.env,DATA_DIR:dir,NODE_ENV:'development',PORT:'3000',ORIGIN:'http://127.0.0.1:3000'}})
-  const {DatabaseSync}=await import('node:sqlite')
-  const restored=new DatabaseSync(join(dest,readdirSync(dest)[0]))
-  try{
-    assert.equal(restored.prepare('SELECT email FROM users').get().email,email)
-    assert.equal(restored.prepare('SELECT count(*) AS n FROM sessions').get().n,0)
-  }finally{restored.close()}
+test('opening the local database again keeps existing transfers',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'bedrock-'))
+  let db=openStore(dir)
+  t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true})})
+  createUser(db,'sample@example.com','test-only')
+  db.exec("INSERT INTO transfers(user_id,request,occurred,cents) VALUES(1,'example',1,2550)")
+  db.close()
+  db=openStore(dir)
+  assert.equal(db.prepare('SELECT cents FROM transfers').get().cents,2550)
 })

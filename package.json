@@ -9,7 +9,6 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "admin": "node --env-file-if-exists=.env scripts/admin.js",
-    "backup": "node --env-file-if-exists=.env scripts/backup.js",
     "test": "node --test"
   }
 }

@@ -4,12 +4,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.05em;line-height:1.06}h1{font-size:clamp(54px,6vw,94px);margin:22px 0}h2{font-size:38px;margin:10px 0 32px}h3{font-size:21px;letter-spacing:-.025em}p{color:var(--sub);margin:16px 0}
 .brand,header,nav,.toolbar{display:flex;align-items:center;gap:12px}
-.brand{font-weight:700;font-size:24px;letter-spacing:-1px}.brand svg,strong,a,.graph,
+.brand{font-weight:700;font-size:24px;letter-spacing:-1px}.brand svg,strong,a{color:var(--accent)}
 small,th{font-size:12px;color:var(--sub);letter-spacing:.095em;font-weight:650;text-transform:uppercase}
 .entry{min-height:100svh;display:grid;grid-template-columns:1fr 1fr}
 .intro{display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 86%,#086961,transparent 60%),#0b292f;color:white;padding:8vh 6vw;--accent:#7af1c6;--sub:#b5d9d5}
 .intro:before{content:"";position:absolute;inset:0;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(transparent 25%,black)}
-.intro>*{position:relative}.intro .graph{width:125%;margin:0 -12%;height:21vh}
+.intro>*{position:relative}
 .intro p{font-size:18px;max-width:350px}
 .access{display:grid;place-items:center;padding:7vw;background:var(--card)}.access form{width:min(100%,385px)}
 label{display:block;font-weight:600;margin:18px 0}
@@ -26,7 +26,7 @@ nav a:hover,[aria-current=page]{color:var(--accent);background:var(--soft)}
 .cards,.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
 .settings{grid-template-columns:1fr 1fr}.settings h3:not(:first-child){margin-top:34px}
 article{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:26px;overflow:hidden;position:relative}
-.cards h3{font-size:28px;margin:7px 0}.cards .graph{position:absolute;right:0;bottom:0;width:48%;height:58%}
+.cards h3{font-size:28px;margin:7px 0}
 strong{font-weight:650}.list{padding:0}.list h3,.list p{margin:20px 24px}
 .toolbar{justify-content:space-between}.toolbar input{width:240px;margin:12px 20px;padding:9px 14px}
 .scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:left}
@@ -37,7 +37,7 @@ td b{display:inline-block;width:65px}td:nth-child(2){color:var(--sub)}.spark{wid
 @media(max-width:820px){
 .entry,.cards,.settings{grid-template-columns:1fr}.entry{grid-template-rows:auto 1fr}.intro{padding:22px 7vw}.intro>:not(.brand){display:none}
 header,.toolbar{flex-wrap:wrap}nav{order:3;width:100%;gap:0;overflow:auto}nav a{padding:8px;font-size:14px}
-.cards{gap:8px}.cards article{padding:14px}.cards h3{font-size:20px;display:inline;margin:0 8px}.cards .graph{width:25%}
+.cards{gap:8px}.cards article{padding:14px}.cards h3{font-size:20px;display:inline;margin:0 8px}
 .toolbar input{margin-top:0;width:100%}th,td{padding:10px 14px}.workspace{margin:26px auto}.cards small{display:block}
 }
 

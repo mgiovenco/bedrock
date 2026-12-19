@@ -21,8 +21,7 @@ function redirect(res,url){
 }
 
 export function app(db,cfg){
-  const prefix=cfg.prod?'__Host-bedrock-':'bedrock-'
-  const sid=prefix+'sid',guest=prefix+'guest'
+  const sid='bedrock-sid',guest='bedrock-guest'
   const limit=limiter()
   const cleanup=db.prepare('DELETE FROM sessions WHERE seen<=? OR created<=?')
   let lastSweep=0
@@ -35,7 +34,7 @@ export function app(db,cfg){
   async function handle(req,res){
     headers(res)
     if(req.headers.host!==new URL(cfg.origin).host)throw new Failure(400)
-    const ip=cfg.prod?req.headers['x-real-ip']:req.socket.remoteAddress
+    const ip=req.socket.remoteAddress
     if(!isIP(ip))throw new Failure(400)
     limit('ip:'+ip,240,60000)
     if(!req.url.startsWith('/')||req.url.startsWith('//'))throw new Failure(400)
@@ -59,7 +58,7 @@ export function app(db,cfg){
       const reg=path==='/register'
       const nonce=cookie(req,guest)||token()
       if(!post){
-        setCookie(res,cfg.prod,guest,nonce,900)
+        setCookie(res,guest,nonce,900)
         return send(res,200,login(nonce,reg,cfg.register),'text/html')
       }
       if(form.csrf!==nonce)throw new Failure(403)
@@ -83,8 +82,8 @@ export function app(db,cfg){
         db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(digest(fresh),row.id,when,when)
         audit(db,row.id,'login.success')
       })
-      setCookie(res,cfg.prod,sid,fresh,lifetime/1000)
-      setCookie(res,cfg.prod,guest,'',0)
+      setCookie(res,sid,fresh,lifetime/1000)
+      setCookie(res,guest,'',0)
       return redirect(res,'/dashboard')
     }
     if(!user){
@@ -123,7 +122,7 @@ export function app(db,cfg){
       else db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id)
       audit(db,user.id,next?'password.changed':path==='/logout'?'logout':'sessions.revoked')
     })
-    setCookie(res,cfg.prod,sid,'',0)
+    setCookie(res,sid,'',0)
     redirect(res,'/login')
   }
   return createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:16384},(req,res)=>{

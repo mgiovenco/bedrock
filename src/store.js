@@ -1,5 +1,5 @@
 import {DatabaseSync} from 'node:sqlite'
-import {mkdirSync, readFileSync, readdirSync} from 'node:fs'
+import {mkdirSync, readFileSync} from 'node:fs'
 import {join} from 'node:path'
 
 export function transaction(db, fn) {
@@ -18,15 +18,8 @@ export function openStore(dir) {
   mkdirSync(dir,{recursive:true,mode:0o700})
   const db = new DatabaseSync(join(dir,'bedrock.sqlite'),{timeout:3000})
   db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA trusted_schema=OFF')
-  const root = new URL('../migrations/',import.meta.url)
-  transaction(db,()=>{
-    db.exec('CREATE TABLE IF NOT EXISTS migrations(name TEXT PRIMARY KEY) STRICT')
-    for (const name of readdirSync(root).filter(n=>/^\d+\.sql$/.test(n)).sort()) {
-      if (db.prepare('SELECT 1 FROM migrations WHERE name=?').get(name)) continue
-      db.exec(readFileSync(new URL(name,root),'utf8'))
-      db.prepare('INSERT INTO migrations VALUES(?)').run(name)
-    }
-  })
+  const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8')
+  transaction(db,()=>db.exec(schema))
   return db
 }
 export function audit(db,id,event) {

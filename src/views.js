@@ -1,7 +1,12 @@
 import {balances} from './bank.js'
 import {randomBytes} from 'node:crypto'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
-const brand=`<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12 16 3l15 9-15 9zM1 17l5-3 10 6 10-6 5 3-15 9zM1 22l5-3 10 6 10-6 5 3-15 9z"/></svg>Bedrock</div>`
+const brand=`<div class="brand"><svg width="44" height="36" viewBox="0 0 48 38" aria-hidden="true">
+ <path fill="currentColor" opacity=".55" d="M1 33 13 13l5 7L28 4l19 29Z"/>
+ <path fill="currentColor" d="M8 33 27 2l-3 17 7 14ZM28 24l7-5 11 14H34Z"/>
+ <path fill="#f4ffff" d="M18 17 27 2l9 15-7-4-3 6-3-5Z"/>
+ <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M16 20 27 2l10 17"/>
+ </svg>Bedrock</div>`
 const field=csrf=>`<input type="hidden" name="csrf" value="${csrf}">`
 const pass=(label,name,type)=>`<label>${label}<input type="password" name="${name}" required autocomplete="${type}-password" maxlength="256"></label>`
 function page(title,body,theme='light'){
