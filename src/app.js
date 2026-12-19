@@ -5,12 +5,12 @@ import {audit,createUser,transaction} from './store.js'
 import {cookie,setCookie,Failure,hashPassword,verify,readForm,validEmail,validPassword,
   digest,token,idle,lifetime,headers,limiter} from './security.js'
 import {login,workspace} from './views.js'
-import {symbols} from './market.js'
+import {transfer} from './bank.js'
 
 const assets=new Map([['/style.css','text/css'],['/ui.js','text/javascript']].map(([path,type])=>
   [path,{type,data:readFileSync(new URL('../public'+path,import.meta.url))}]))
-const pages=['/dashboard','/watchlist','/settings','/admin']
-const writes=['/watch','/logout','/revoke','/theme','/password']
+const pages=['/dashboard','/settings','/admin']
+const writes=['/transfer','/logout','/revoke','/theme','/password']
 function send(res,status,body,type='text/plain'){
   res.writeHead(status,{'Content-Type':type+'; charset=utf-8'})
   res.end(body)
@@ -97,12 +97,10 @@ export function app(db,cfg){
     if(post&&form.csrf!==csrf)throw new Failure(403)
     db.prepare('UPDATE sessions SET seen=? WHERE digest=?').run(Date.now(),digest(raw))
     if(!post)return send(res,200,workspace(db,user,csrf,path),'text/html')
-    if(path==='/watch'){
-      if(!symbols.includes(form.symbol)||!['add','remove'].includes(form.action))throw new Failure(400)
-      const sql=form.action==='add'?'INSERT OR IGNORE INTO watchlist(user_id,symbol) VALUES(?,?)':
-        'DELETE FROM watchlist WHERE user_id=? AND symbol=?'
-      db.prepare(sql).run(user.id,form.symbol)
-      return redirect(res,form.from==='watchlist'?'/watchlist':'/dashboard')
+    if(path==='/transfer'){
+      const error=transfer(db,user.id,form)
+      if(error)return send(res,400,workspace(db,user,csrf,'/dashboard',error),'text/html')
+      return redirect(res,'/dashboard')
     }
     if(path==='/theme'){
       if(!['dark','light'].includes(form.theme))throw new Failure(400)

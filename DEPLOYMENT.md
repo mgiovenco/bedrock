@@ -80,7 +80,7 @@ Continue only after the integrity check returns ok and the user count looks righ
 )
 ```
 
-Check the migration log, sign in again and verify a known watchlist and role. If anything fails, stop the service, keep the failed copy for diagnosis and restore the previous directory along with its matching code release. Restrict and expire old copies according to your retention policy.
+Check the migration log, sign in again and verify a known balance and role. If anything fails, stop the service, keep the failed copy for diagnosis and restore the previous directory along with its matching code release. Restrict and expire old copies according to your retention policy.
 
 ## Release checklist
 

@@ -1,8 +1,8 @@
 # Bedrock
 
-A small, server-rendered Node.js starter for private web applications. The sample is a financial research dashboard with eight fictional companies. Sign in, filter the table, star a company, reload the page and see your personal watchlist. Switch the theme in Settings or inspect recent account activity as an administrator.
+Bedrock is a server-rendered Node.js starter with a simple banking demo. Each user has checking and savings accounts with simulated dollars. You can move funds between your own accounts and filter your 20 most recent transfers.
 
-**Zero npm dependencies.** No frontend build, Docker, remote fonts, market account or separate database service. All quotes, scores and charts are synthetic, including the miniature trend lines.
+**Zero npm dependencies.** No build step or separate database service. Use fictional data only. This educational example cannot connect to a bank or move real money.
 
 ## Run in five minutes
 
@@ -22,9 +22,9 @@ If you start before creating an account, run the admin command in another termin
 
 ## Try the application
 
-1. Search the dashboard for Alpine and click its star. Open Watchlist, then reload. The star is saved for this account.
+1. Start with $2,500 in checking and $1,000 in savings. Transfer $25.50 to savings, refresh, and check both balances and the transfer history.
 2. Change the theme in Settings. It follows the account between browsers. Sign out everywhere to revoke all of your sessions.
-3. Administrators can inspect the last 50 authentication and account events under Admin. This role does not grant access to other users’ watchlists.
+3. Administrators can inspect the last 50 authentication and account events under Admin. This role does not grant access to other users’ transfers.
 4. To test a standard account, copy `.env.example` to `.env`, set `ALLOW_REGISTRATION=true` and restart. Sign out and use Create account. Disable registration and restart when done. Signing up never grants administrator privileges. This demo does not verify ownership of email addresses.
 5. Turn off JavaScript. Server-rendered pages, sign-in and form submissions still work. Only the local search enhancement disappears.
 
@@ -41,7 +41,7 @@ Caddy  ──►  Node HTTP on loopback
                │
                ├─ host, route, request budget, origin and form checks
                ├─ session lookup, CSRF and permissions
-               ├─ market service and account-scoped queries
+               ├─ banking service and account-scoped queries
                ├─ SQLite on a private volume
                └─ HTML response or redirect
 ```
@@ -56,13 +56,13 @@ Caddy  ──►  Node HTTP on loopback
 | `node:test` | Real HTTP requests against isolated temporary databases. |
 | Caddy and systemd | HTTPS and process supervision for a single Ubuntu host. |
 
-HTMX is optional and omitted. If partial updates become useful, serve a reviewed, pinned copy locally. Reuse the same route checks, supply the form token and escape HTML in every fragment. If you need real-time quotes, consider a separate authenticated Server-Sent Events endpoint with connection limits and periodic permission checks.
+HTMX is optional and omitted. If partial updates become useful, serve a reviewed, pinned copy locally. Reuse the same route checks, supply the form token and escape HTML in every fragment.
 
 ### Following a request
 
 The server issues a temporary cookie and matching form token at login. On submission it checks the origin, form encoding, size, token and request budgets. It verifies the password asynchronously, generates a fresh random session identifier, stores its hash and sends the identifier in an HTTP-only cookie. The browser follows a redirect to the dashboard.
 
-A star button posts a symbol, action and anti-forgery token. The server gets the owner from the session, checks the symbol against the catalog and executes a parameterized statement. A 303 redirect fetches the updated list. The client cannot choose the owner or supply a computed score.
+The transfer form posts an amount, direction, unique request ID and anti-forgery token. The server takes the owner from the session. Within a SQLite transaction it checks the available balance and records the transfer once. Refreshing the resulting page does not repeat the transfer.
 
 An authorized reader can inspect or copy everything delivered to their browser. Keep secrets, proprietary algorithms, raw supplier responses and unauthorized records on the server. Authentication does not stop someone from recording results they can legitimately see.
 
@@ -72,7 +72,7 @@ An authorized reader can inspect or copy everything delivered to their browser. 
 | --- | --- |
 | `npm start` | Load optional .env, migrate SQLite and listen on IPv4 loopback |
 | `npm run admin -- you@example.com` | Create one new local administrator |
-| `npm test` | Exercise authentication, permissions, cookies, invalid requests, expiry, password replacement, watchlists and backups |
+| `npm test` | Exercise authentication, permissions, cookies, invalid requests, expiry, password replacement, transfers and backups |
 | `npm run backup` | Create an integrity-checked SQLite snapshot under backups without active sessions |
 | `npm run backup -- /protected/directory` | Choose another destination |
 
@@ -91,7 +91,7 @@ Local changes to environment variables require a restart. Existing shell variabl
 Use a private repository for proprietary work. If the owner enables [Template repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository) under Settings, choose **Use this template**. Otherwise copy a clean checkout without its .git directory or runtime data.
 
 1. Rename the package and replace the branding in `src/views.js`.
-2. Replace `src/market.js` with your domain service. Use native fetch with timeouts, allowed destinations and bounded responses for external data.
+2. Replace `src/bank.js` with your domain service. Use native fetch with timeouts, allowed destinations and bounded responses for external data.
 3. Add a new numbered migration. Scope every private record to its owner.
 4. Extend the route allowlists, add explicit authorization, render escaped output and test denial as well as success.
 5. Read [Architecture](ARCHITECTURE.md), [Security](SECURITY.md) and [Deployment and recovery](DEPLOYMENT.md) before allowing anyone else in.
@@ -103,4 +103,4 @@ Use a private repository for proprietary work. If the owner enables [Template re
 - **Busy or too many requests** — let current password operations finish or wait for the request window to expire.
 - **Empty database after restart** — verify DATA_DIR and the process working directory before creating users again.
 
-This is an educational starter. It has no built-in MFA, password reset email or live market integration. Review the deployment for your threat model. GitHub Pages cannot host its Node process or SQLite database.
+This is an educational starter. It has no built-in MFA, password reset email or real bank integration. Review the deployment for your threat model. GitHub Pages cannot host its Node process or SQLite database.
